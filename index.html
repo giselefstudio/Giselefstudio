@@ -817,6 +817,10 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
 <script>
 const phone = "5511915370738";
 
+// Conexão com o Supabase: chave publishable protegida pelas políticas RLS.
+const SUPABASE_URL = "https://duzhffxxebdvixlmtgae.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_GH3c0tRvxAEesQtpda6CaA_gDrE5tlO";
+
 function toggleMenu(){
   document.getElementById("navLinks").classList.toggle("show");
 }
@@ -1161,14 +1165,68 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
   );
 
   pendingWhatsAppMessage="Olá, Gisele! Gostaria de solicitar um horário.\n\n"+lines.slice(1).join("\n");
+
+  // Dados que serão gravados somente quando a cliente confirmar a solicitação.
+  window.pendingAppointmentData = {
+    customer_name: name,
+    service: service,
+    maintenance_technique: isMaintenance ? maintenanceTechnique.value : null,
+    maintenance_period: isMaintenance
+      ? (maintenanceDays.value==="15" ? "Até 15 dias" : maintenanceDays.value==="21" ? "De 16 a 21 dias" : "Mais de 21 dias")
+      : null,
+    appointment_date: date,
+    appointment_time: time,
+    price: Number.isFinite(total) ? total : null,
+    deposit: Number.isFinite(total) ? Math.round(total * 50) / 100 : null,
+    remaining: Number.isFinite(total) ? Math.round(total * 50) / 100 : null,
+    notes: message || null
+  };
+
   document.getElementById("bookingPreviewText").textContent=lines.join("\n");
   document.getElementById("bookingPreview").style.display="block";
   document.getElementById("bookingPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 
-document.getElementById("confirmBooking").addEventListener("click",function(){
-  if(!pendingWhatsAppMessage) return;
-  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(pendingWhatsAppMessage),"_blank");
+document.getElementById("confirmBooking").addEventListener("click",async function(){
+  if(!pendingWhatsAppMessage || !window.pendingAppointmentData) return;
+
+  const confirmButton = this;
+  confirmButton.disabled = true;
+  confirmButton.textContent = "SALVANDO SOLICITAÇÃO...";
+
+  // Abre a nova aba durante o toque da cliente para evitar bloqueio do navegador.
+  const whatsappWindow = window.open("about:blank", "_blank");
+
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/appointments", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(window.pendingAppointmentData)
+    });
+
+    if (!response.ok) {
+      const details = await response.text();
+      throw new Error(details || "Não foi possível salvar a solicitação.");
+    }
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(pendingWhatsAppMessage);
+    } else {
+      window.location.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(pendingWhatsAppMessage);
+    }
+    confirmButton.textContent = "SOLICITAÇÃO SALVA!";
+  } catch (error) {
+    if (whatsappWindow) whatsappWindow.close();
+    alert("Não consegui salvar sua solicitação no momento. Confira sua conexão e tente novamente. Se o erro continuar, fale diretamente com a Gisele pelo WhatsApp.");
+    confirmButton.disabled = false;
+    confirmButton.textContent = "CONFIRMAR E ABRIR WHATSAPP";
+    console.error("Erro ao salvar agendamento:", error);
+  }
 });
 
 document.getElementById("editBooking").addEventListener("click",function(){
