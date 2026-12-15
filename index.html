@@ -176,25 +176,59 @@ header{
   min-width:245px;
   flex:0 0 30%;
   background:#30302e;
-  border:1px solid #c5a45c55;
+  border:1px solid #c5a45c66;
+  border-radius:16px;
+  overflow:hidden;
   scroll-snap-align:start;
+  box-shadow:0 12px 28px #00000022;
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.tech-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 16px 34px #00000035;
 }
 .tech-image{
-  height:175px;
-  background:linear-gradient(135deg,#777269,#343330);
+  height:190px;
   display:flex;
+  flex-direction:column;
   justify-content:center;
   align-items:center;
-  color:#e4d3a5;
+  color:#f0dfb5;
   font-family:Georgia,serif;
   text-align:center;
-  padding:15px;
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+  letter-spacing:1.5px;
+  font-size:11px;
 }
+.tech-image::before{
+  content:"";
+  position:absolute;
+  width:170px;height:170px;
+  border:1px solid #d8bd7a88;
+  border-radius:50%;
+  box-shadow:0 0 0 14px #d8bd7a12,0 0 0 28px #d8bd7a0b;
+}
+.tech-image span{position:relative;z-index:1}
+.tech-image strong{
+  display:block;
+  margin-top:10px;
+  color:#fff4d9;
+  font-size:25px;
+  font-weight:normal;
+  letter-spacing:2px;
+}
+.tech-image-brasileiro{background:linear-gradient(135deg,#8b806d,#39352e)}
+.tech-image-egipcio{background:linear-gradient(135deg,#77664c,#282725)}
+.tech-image-glamour{background:linear-gradient(135deg,#8a715e,#302824)}
+.tech-image-fox{background:linear-gradient(135deg,#6e6962,#252525)}
 .tech-copy{padding:20px}
 .tech-copy h3{font-family:Georgia,serif;font-size:23px;color:var(--gold2);font-weight:normal}
-.tech-copy p{font-size:13px;color:#c8c5bd;margin:8px 0 14px}
-.tech-copy a{font-size:11px;color:var(--gold2);letter-spacing:1px}
-.scroll-hint{text-align:center;color:#aaa;font-size:11px;margin-top:3px}
+.tech-copy p{font-size:13px;color:#c8c5bd;margin:8px 0 14px;line-height:1.65}
+.tech-copy a{font-size:11px;color:var(--gold2);letter-spacing:1px;text-decoration:none}
+.tech-copy a:hover{text-decoration:underline}
+.scroll-hint{text-align:center;color:#aaa;font-size:11px;margin-top:10px;letter-spacing:1px}
 .mapping-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -537,33 +571,33 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
 
     <div class="tech-scroll">
       <article class="tech-card">
-        <div class="tech-image">FOTO DO VOLUME BRASILEIRO</div>
+        <div class="tech-image tech-image-brasileiro"><span>TÉCNICA 01<strong>BRASILEIRO</strong></span></div>
         <div class="tech-copy">
-          <h3>Brasileiro</h3>
+          <h3>Volume Brasileiro</h3>
           <p>Um efeito definido, delicado e versátil para valorizar o olhar.</p>
           <a href="#valores">VER VALOR →</a>
         </div>
       </article>
       <article class="tech-card">
-        <div class="tech-image">FOTO DO VOLUME EGÍPCIO</div>
+        <div class="tech-image tech-image-egipcio"><span>TÉCNICA 02<strong>EGÍPCIO</strong></span></div>
         <div class="tech-copy">
-          <h3>Egípcio</h3>
+          <h3>Volume Egípcio</h3>
           <p>Mais preenchimento e destaque para quem ama volume.</p>
           <a href="#valores">VER VALOR →</a>
         </div>
       </article>
       <article class="tech-card">
-        <div class="tech-image">FOTO DO VOLUME GLAMOUR</div>
+        <div class="tech-image tech-image-glamour"><span>TÉCNICA 03<strong>GLAMOUR</strong></span></div>
         <div class="tech-copy">
-          <h3>Glamour</h3>
+          <h3>Volume Glamour</h3>
           <p>Um visual mais intenso, com presença e sofisticação.</p>
           <a href="#valores">VER VALOR →</a>
         </div>
       </article>
       <article class="tech-card">
-        <div class="tech-image">FOTO DO EFEITO FOX</div>
+        <div class="tech-image tech-image-fox"><span>TÉCNICA 04<strong>FOX EYES</strong></span></div>
         <div class="tech-copy">
-          <h3>Fox Eyes</h3>
+          <h3>Efeito Fox Eyes</h3>
           <p>Um olhar alongado e marcante, com efeito elegante.</p>
           <a href="#valores">VER VALOR →</a>
         </div>
