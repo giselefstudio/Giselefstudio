@@ -417,7 +417,7 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .admin-form label{display:block;font-size:12px;font-weight:bold;margin:13px 0 5px}
 .admin-form input{width:100%;padding:12px;border:1px solid var(--border)}
 .admin-form button,.admin-toolbar button,.appointment-card button{padding:10px 14px;border:1px solid var(--gold);background:var(--gold);color:#211f1a;font-size:11px;font-weight:bold}
-.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
+.admin-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}.admin-stat{background:#f8f6f1;border:1px solid var(--border);padding:14px;text-align:center}.admin-stat strong{display:block;font-family:Georgia,serif;font-size:28px;font-weight:normal;color:#98783c}.admin-stat span{display:block;font-size:10px;letter-spacing:.5px;color:var(--gray);text-transform:uppercase}.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
 .admin-filters label{display:block;font-size:11px;font-weight:bold;margin-bottom:5px}
 .admin-filters input,.admin-filters select{width:100%;min-height:39px;padding:8px;border:1px solid var(--border);background:#fff}
 .admin-filters button{padding:10px 14px;border:1px solid var(--gold);background:transparent;color:#211f1a;font-size:10px;font-weight:bold;min-height:39px}
@@ -430,7 +430,7 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .appointment-status{display:inline-block;padding:4px 9px;background:#f3eddf;color:#765d2b;font-size:11px;margin:8px 0}
 .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .admin-hidden{display:none!important}
-@media(max-width:600px){.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}.admin-filters{grid-template-columns:1fr}.admin-filters button{width:100%}}
+@media(max-width:600px){.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}.admin-summary{grid-template-columns:repeat(2,1fr)}.admin-stat:first-child{grid-column:span 2}.admin-filters{grid-template-columns:1fr}.admin-filters button{width:100%}}
 
 </style>
 </head>
@@ -846,6 +846,13 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
     </form>
     <div id="adminMessage" class="admin-message" role="status"></div>
     <div id="adminDashboard" class="admin-hidden">
+      <div class="admin-summary" id="adminSummary" aria-label="Resumo dos agendamentos">
+        <div class="admin-stat"><strong id="countTotal">0</strong><span>Total</span></div>
+        <div class="admin-stat"><strong id="countPending">0</strong><span>Pendentes</span></div>
+        <div class="admin-stat"><strong id="countConfirmed">0</strong><span>Confirmados</span></div>
+        <div class="admin-stat"><strong id="countCompleted">0</strong><span>Concluídos</span></div>
+        <div class="admin-stat"><strong id="countCancelled">0</strong><span>Cancelados</span></div>
+      </div>
       <div class="admin-filters">
         <div>
           <label for="filterDate">Filtrar por data</label>
@@ -1351,6 +1358,14 @@ function setAdminLoggedOut(){
   adminSession=null;
   try{localStorage.removeItem("giseleStudioAdminSession");}catch(e){}
 }
+function renderAdminSummary(){
+  const count = status => allAppointments.filter(item => item.status === status).length;
+  document.getElementById("countTotal").textContent = allAppointments.length;
+  document.getElementById("countPending").textContent = count("pending");
+  document.getElementById("countConfirmed").textContent = count("confirmed");
+  document.getElementById("countCompleted").textContent = count("completed");
+  document.getElementById("countCancelled").textContent = count("cancelled");
+}
 function renderAppointments(){
   const selectedDate = filterDate.value;
   const selectedStatus = filterStatus.value;
@@ -1401,6 +1416,7 @@ async function loadAppointments(){
   const response=await fetch(url,{headers:adminHeaders(adminSession.access_token)});
   if(!response.ok) throw new Error("Não consegui carregar os agendamentos.");
   allAppointments=await response.json();
+  renderAdminSummary();
   renderAppointments();
 }
 async function updateAppointmentStatus(id,status){
