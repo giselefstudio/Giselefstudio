@@ -448,7 +448,7 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .appointment-card p{margin:5px 0;color:#555}
 .appointment-status{display:inline-block;padding:4px 9px;background:#f3eddf;color:#765d2b;font-size:11px;margin:8px 0}
 .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.admin-hidden{display:none!important}
+.expense-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);background:#fff;margin:8px 0}.expense-row p{margin:3px 0;color:var(--gray);font-size:12px}.expense-row strong{color:#98783c}.expense-row button{padding:7px 10px;border:1px solid #b77;background:#fff;color:#944;font-size:10px;font-weight:bold}.expense-row .expense-value{font-weight:bold;color:#98783c;white-space:nowrap}@media(max-width:600px){.expense-row{align-items:flex-start;flex-wrap:wrap}.expense-row .expense-value{margin-left:auto}}\n.admin-hidden{display:none!important}
 @media(max-width:600px){.admin-calendar{padding:12px 8px}.admin-calendar-day{min-height:48px}.admin-calendar-day small{font-size:8px}.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}.admin-summary{grid-template-columns:repeat(2,1fr)}.admin-stat:first-child{grid-column:span 2}.admin-filters{grid-template-columns:1fr}.admin-filters button{width:100%}}
 
 </style>
@@ -885,6 +885,27 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
           <div class="admin-stat"><strong id="monthReceived">R$ 0,00</strong><span>Total recebido</span></div>
           <div class="admin-stat"><strong id="monthExpected">R$ 0,00</strong><span>Previsto confirmado</span></div>
         </div>
+      </section>
+      <section class="admin-calendar" aria-label="Controle de despesas e lucro">
+        <h3>Controle de despesas</h3>
+        <p>Registre os gastos do Studio para acompanhar quanto realmente sobra.</p>
+        <form id="expenseForm" class="admin-filters" style="grid-template-columns:1fr 1fr">
+          <div><label for="expenseDescription">Descrição</label><input id="expenseDescription" type="text" required maxlength="120" placeholder="Ex.: Cola para cílios"></div>
+          <div><label for="expenseCategory">Categoria</label><select id="expenseCategory" required>
+            <option value="Materiais">Materiais</option><option value="Produtos">Produtos</option><option value=" descartáveis">Descartáveis</option><option value="Cursos">Cursos</option><option value="Marketing">Marketing</option><option value="Outros">Outros</option>
+          </select></div>
+          <div><label for="expenseAmount">Valor (R$)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div>
+          <div><label for="expenseDate">Data da despesa</label><input id="expenseDate" type="date" required></div>
+          <div style="grid-column:1/-1"><label for="expenseNotes">Observações (opcional)</label><input id="expenseNotes" type="text" maxlength="250" placeholder="Detalhes do gasto"></div>
+          <button type="submit" id="saveExpense">SALVAR DESPESA</button>
+        </form>
+        <p id="expenseMessage" class="admin-calendar-hint" aria-live="polite"></p>
+        <div class="admin-summary">
+          <div class="admin-stat"><strong id="expenseMonthTotal">R$ 0,00</strong><span>Despesas do mês</span></div>
+          <div class="admin-stat"><strong id="monthProfit">R$ 0,00</strong><span>Lucro do mês</span></div>
+        </div>
+        <h3 style="font-size:20px;margin:18px 0 10px">Histórico de despesas</h3>
+        <div id="expensesList"><p>Carregando despesas...</p></div>
       </section>
       <section class="admin-calendar" aria-label="Relatório financeiro por período">
         <h3>Relatório financeiro</h3>
@@ -1381,6 +1402,7 @@ const appointmentsList = document.getElementById("appointmentsList");
 const filterDate = document.getElementById("filterDate");
 const filterStatus = document.getElementById("filterStatus");
 let allAppointments = [];
+let allExpenses = [];
 let adminSession = null;
 
 function showAdminPanel(){
@@ -1450,6 +1472,9 @@ function renderMonthlyRevenue(){
   document.getElementById("monthRemaining").textContent=money(remaining);
   document.getElementById("monthReceived").textContent=money(deposits+remaining);
   document.getElementById("monthExpected").textContent=money(expected);
+  const monthExpenses=allExpenses.filter(item=>String(item.expense_date||"").startsWith(monthKey)).reduce((sum,item)=>sum+Number(item.amount||0),0);
+  document.getElementById("expenseMonthTotal").textContent=money(monthExpenses);
+  document.getElementById("monthProfit").textContent=money(deposits+remaining-monthExpenses);
 }
 let lastFinancialReport=null;
 function generateFinancialReport(){
@@ -1476,6 +1501,84 @@ function generateFinancialReport(){
   document.getElementById("downloadReport").disabled=false;
   message.textContent=items.length+" agendamento(s) no período selecionado. Cancelados não entram no relatório.";
 }
+
+async function loadExpenses(){
+  const response=await fetch(SUPABASE_URL+"/rest/v1/expenses?select=*&order=expense_date.desc,created_at.desc",{headers:adminHeaders(adminSession.access_token)});
+  if(!response.ok) throw new Error("Não consegui carregar as despesas.");
+  allExpenses=await response.json();
+  renderExpenses();
+}
+function renderExpenses(){
+  const list=document.getElementById("expensesList");
+  if(!allExpenses.length){list.innerHTML="<p>Nenhuma despesa cadastrada ainda.</p>";}
+  else{
+    list.innerHTML="";
+    allExpenses.forEach(item=>{
+      const row=document.createElement("div");
+      row.className="expense-row";
+      const info=document.createElement("div");
+      const title=document.createElement("strong");
+      title.textContent=item.description;
+      const detail=document.createElement("p");
+      const parts=String(item.expense_date).split("-");
+      detail.textContent=parts[2]+"/"+parts[1]+"/"+parts[0]+" • "+item.category+(item.notes?" • "+item.notes:"");
+      info.append(title,detail);
+      const value=document.createElement("span");
+      value.className="expense-value";
+      value.textContent=money(Number(item.amount));
+      const remove=document.createElement("button");
+      remove.type="button";
+      remove.textContent="EXCLUIR";
+      remove.addEventListener("click",()=>deleteExpense(item.id));
+      row.append(info,value,remove);
+      list.appendChild(row);
+    });
+  }
+  renderMonthlyRevenue();
+}
+document.getElementById("expenseDate").value=new Date().toLocaleDateString("en-CA");
+document.getElementById("expenseForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=document.getElementById("saveExpense");
+  const message=document.getElementById("expenseMessage");
+  button.disabled=true;
+  message.textContent="Salvando despesa...";
+  const payload={
+    description:document.getElementById("expenseDescription").value.trim(),
+    category:document.getElementById("expenseCategory").value,
+    amount:Number(document.getElementById("expenseAmount").value),
+    expense_date:document.getElementById("expenseDate").value,
+    notes:document.getElementById("expenseNotes").value.trim()||null
+  };
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/expenses",{
+      method:"POST",
+      headers:{...adminHeaders(adminSession.access_token),"Prefer":"return=minimal"},
+      body:JSON.stringify(payload)
+    });
+    if(!response.ok) throw new Error("Não foi possível salvar. Confira os dados e tente novamente.");
+    document.getElementById("expenseForm").reset();
+    document.getElementById("expenseDate").value=new Date().toLocaleDateString("en-CA");
+    await loadExpenses();
+    message.textContent="Despesa salva com sucesso!";
+  }catch(error){message.textContent=error.message;}
+  finally{button.disabled=false;}
+});
+async function deleteExpense(id){
+  if(!confirm("Deseja excluir esta despesa?")) return;
+  const message=document.getElementById("expenseMessage");
+  message.textContent="Excluindo despesa...";
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/expenses?id=eq."+encodeURIComponent(id),{
+      method:"DELETE",
+      headers:adminHeaders(adminSession.access_token)
+    });
+    if(!response.ok) throw new Error("Não foi possível excluir a despesa.");
+    await loadExpenses();
+    message.textContent="Despesa excluída.";
+  }catch(error){message.textContent=error.message;}
+}
+
 document.getElementById("generateReport").addEventListener("click",generateFinancialReport);
 document.getElementById("downloadReport").addEventListener("click",()=>{
   if(!lastFinancialReport){alert("Gere o relatório antes de salvar em PDF.");return;}
@@ -1635,6 +1738,7 @@ async function loadAppointments(){
   const response=await fetch(url,{headers:adminHeaders(adminSession.access_token)});
   if(!response.ok) throw new Error("Não consegui carregar os agendamentos.");
   allAppointments=await response.json();
+  await loadExpenses();
   renderAdminSummary();
   renderAdminCalendar();
   renderAppointments();
