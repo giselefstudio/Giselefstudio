@@ -904,6 +904,11 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
           <div class="admin-stat"><strong id="expenseMonthTotal">R$ 0,00</strong><span>Despesas do mês</span></div>
           <div class="admin-stat"><strong id="monthProfit">R$ 0,00</strong><span>Lucro do mês</span></div>
         </div>
+        <div style="margin-top:18px;padding:16px;border:1px solid #e4e4e4;border-radius:12px;background:#fff">
+          <h3 style="font-size:18px;margin:0 0 6px">Resumo visual do mês</h3>
+          <p style="font-size:13px;color:#777;margin:0 0 12px">Comparativo entre o que entrou, saiu e sobrou.</p>
+          <div id="monthlyFinanceChart" aria-label="Gráfico mensal de entradas, despesas e lucro"><p>Carregando gráfico...</p></div>
+        </div>
         <h3 style="font-size:20px;margin:18px 0 10px">Histórico de despesas</h3>
         <div id="expensesList"><p>Carregando despesas...</p></div>
       </section>
@@ -1474,7 +1479,18 @@ function renderMonthlyRevenue(){
   document.getElementById("monthExpected").textContent=money(expected);
   const monthExpenses=allExpenses.filter(item=>String(item.expense_date||"").startsWith(monthKey)).reduce((sum,item)=>sum+Number(item.amount||0),0);
   document.getElementById("expenseMonthTotal").textContent=money(monthExpenses);
-  document.getElementById("monthProfit").textContent=money(deposits+remaining-monthExpenses);
+  const monthlyProfit=deposits+remaining-monthExpenses;
+  document.getElementById("monthProfit").textContent=money(monthlyProfit);
+  const chartMax=Math.max(deposits+remaining,monthExpenses,Math.abs(monthlyProfit),1);
+  const chartRows=[
+    {label:"Entrou",value:deposits+remaining,color:"#d6a928"},
+    {label:"Saiu",value:monthExpenses,color:"#777777"},
+    {label:"Lucro",value:monthlyProfit,color:monthlyProfit>=0?"#8a9b63":"#b85c5c"}
+  ];
+  document.getElementById("monthlyFinanceChart").innerHTML=chartRows.map(row=>{
+    const width=Math.max(0,Math.min(100,Math.abs(row.value)/chartMax*100));
+    return '<div style="display:grid;grid-template-columns:58px minmax(50px,1fr) auto;align-items:center;gap:10px;margin:12px 0"><strong style="font-size:13px">'+row.label+'</strong><div style="height:13px;background:#e9e9e9;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+width+'%;background:'+row.color+';border-radius:20px"></div></div><span style="font-size:13px;font-weight:600;white-space:nowrap">'+money(row.value)+'</span></div>';
+  }).join("");
 }
 let lastFinancialReport=null;
 function generateFinancialReport(){
