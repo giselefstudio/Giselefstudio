@@ -654,25 +654,34 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
   <div class="container mapping-grid">
     <div class="mapping-visual">
       <div class="mapping-diagram-heading">VISUALIZE OS MAPEAMENTOS</div>
-      <svg id="mappingDiagram" viewBox="0 0 430 220" role="img" aria-label="Desenho ilustrativo do mapeamento Gatinho">
-        <path d="M35 125 Q215 5 395 125 Q215 210 35 125Z" fill="#fffaf0" stroke="#98783c" stroke-width="3"/>
-        <path d="M35 125 Q215 5 395 125" fill="none" stroke="#303030" stroke-width="2.5"/>
-        <g id="lashMapGatinho" class="lash-map active">
-          <path d="M48 119 L35 103 M78 103 L62 77 M110 84 L91 51 M145 68 L128 34 M180 58 L165 24 M215 57 L205 21 M250 64 L247 19 M285 77 L292 20 M320 94 L337 27 M355 111 L380 48" fill="none" stroke="#292722" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#98783c"><circle cx="48" cy="119" r="4"/><circle cx="110" cy="84" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="250" cy="64" r="4"/><circle cx="320" cy="94" r="4"/></g>
-          <text x="215" y="195" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">COMPRIMENTOS CRESCEM PARA O CANTO EXTERNO</text>
-        </g>
-        <g id="lashMapEsquilo" class="lash-map">
-          <path d="M48 119 L35 103 M78 103 L62 77 M110 84 L91 51 M145 68 L128 34 M180 58 L165 22 M215 57 L205 17 M250 64 L247 20 M285 77 L292 28 M320 94 L337 43 M355 111 L380 61" fill="none" stroke="#292722" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#98783c"><circle cx="48" cy="119" r="4"/><circle cx="110" cy="84" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="250" cy="64" r="4"/><circle cx="320" cy="94" r="4"/></g>
-          <text x="215" y="195" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">PICO ANTES DO CANTO EXTERNO</text>
-        </g>
-        <g id="lashMapBoneca" class="lash-map">
-          <path d="M48 119 L35 103 M78 103 L62 77 M110 84 L91 51 M145 68 L128 34 M180 58 L165 20 M215 57 L205 14 M250 64 L247 20 M285 77 L292 34 M320 94 L337 51 M355 111 L380 72" fill="none" stroke="#292722" stroke-width="4" stroke-linecap="round"/>
-          <g fill="#98783c"><circle cx="48" cy="119" r="4"/><circle cx="110" cy="84" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="250" cy="64" r="4"/><circle cx="320" cy="94" r="4"/></g>
-          <text x="215" y="195" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">MAIOR COMPRIMENTO NO CENTRO</text>
-        </g>
-      </svg>
+      <svg id="mappingDiagram" viewBox="0 0 430 250" role="img" aria-label="Ilustração de um olho com cílios e mapeamento selecionável">
+  <defs>
+    <linearGradient id="eyeSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d7bd"/><stop offset="1" stop-color="#cdbb9d"/></linearGradient>
+    <radialGradient id="irisTone"><stop offset="0" stop-color="#5a4630"/><stop offset=".55" stop-color="#9b7950"/><stop offset="1" stop-color="#4b3929"/></radialGradient>
+  </defs>
+  <path d="M28 130 Q215 -2 402 130 Q215 260 28 130Z" fill="url(#eyeSkin)" opacity=".34"/>
+  <path d="M42 132 C112 45 308 45 388 132 C310 213 116 213 42 132Z" fill="#fffdf8" stroke="#8c795c" stroke-width="2.2"/>
+  <ellipse cx="215" cy="130" rx="48" ry="53" fill="url(#irisTone)"/>
+  <ellipse cx="215" cy="130" rx="25" ry="31" fill="#29241f"/>
+  <circle cx="230" cy="111" r="10" fill="#fff" opacity=".8"/>
+  <path d="M42 132 C112 45 308 45 388 132" fill="none" stroke="#292722" stroke-width="5" stroke-linecap="round"/>
+  <path d="M42 132 C116 215 310 215 388 132" fill="none" stroke="#9b8260" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M67 81 Q215 -1 363 81" fill="none" stroke="#b49a75" stroke-width="2" opacity=".75"/>
+  <g id="lashMapGatinho" class="lash-map active" fill="none" stroke="#211f1c" stroke-width="2.7" stroke-linecap="round">
+    <path d="M48 125 L34 104 M65 109 L47 81 M88 91 L69 58 M112 77 L91 41 M138 64 L120 27 M164 55 L149 18 M190 50 L180 12 M216 49 L211 9 M242 52 L246 10 M268 59 L280 17 M294 70 L315 28 M320 86 L346 48 M345 105 L378 73 M367 123 L401 103"/>
+    <path d="M56 118 L43 99 M78 99 L62 75 M101 83 L85 52 M126 69 L111 38 M151 59 L138 29 M178 53 L168 23 M203 50 L197 20 M229 50 L230 20 M255 55 L263 25 M281 64 L295 35 M307 78 L326 53 M333 96 L359 70" stroke-width="1.35" opacity=".8"/>
+  </g>
+  <g id="lashMapEsquilo" class="lash-map" fill="none" stroke="#211f1c" stroke-width="2.7" stroke-linecap="round">
+    <path d="M48 125 L34 104 M65 109 L47 81 M88 91 L69 58 M112 77 L91 41 M138 64 L120 27 M164 55 L149 18 M190 50 L180 12 M216 49 L211 9 M242 52 L246 10 M268 59 L280 17 M294 70 L312 32 M320 86 L333 54 M345 105 L363 78 M367 123 L390 107"/>
+    <path d="M56 118 L43 99 M78 99 L62 75 M101 83 L85 52 M126 69 L111 38 M151 59 L138 29 M178 53 L168 23 M203 50 L197 20 M229 50 L230 20 M255 55 L263 25 M281 64 L293 36 M307 78 L322 55 M333 96 L350 77" stroke-width="1.35" opacity=".8"/>
+  </g>
+  <g id="lashMapBoneca" class="lash-map" fill="none" stroke="#211f1c" stroke-width="2.7" stroke-linecap="round">
+    <path d="M48 125 L34 104 M65 109 L47 81 M88 91 L69 58 M112 77 L91 41 M138 64 L120 27 M164 55 L149 13 M190 50 L180 5 M216 49 L211 2 M242 52 L246 5 M268 59 L280 13 M294 70 L310 36 M320 86 L340 57 M345 105 L369 81 M367 123 L390 107"/>
+    <path d="M56 118 L43 99 M78 99 L62 75 M101 83 L85 52 M126 69 L111 38 M151 59 L138 24 M178 53 L168 18 M203 50 L197 14 M229 50 L230 14 M255 55 L263 18 M281 64 L293 39 M307 78 L326 58 M333 96 L355 80" stroke-width="1.35" opacity=".8"/>
+  </g>
+  <path d="M42 132 C112 45 308 45 388 132" fill="none" stroke="#211f1c" stroke-width="4.2" stroke-linecap="round"/>
+  <text x="215" y="239" text-anchor="middle" fill="#71664e" font-size="10" letter-spacing="1.5">ILUSTRAÇÃO DO EFEITO NO OLHO</text>
+</svg>
       <div class="mapping-selector" role="group" aria-label="Escolha o mapeamento para visualizar">
         <button type="button" class="mapping-choice active" data-map-choice="gatinho" aria-pressed="true">Gatinho</button>
         <button type="button" class="mapping-choice" data-map-choice="esquilo" aria-pressed="false">Esquilo</button>
