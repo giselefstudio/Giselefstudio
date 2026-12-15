@@ -310,24 +310,17 @@ header{
 .calculator h3{font-family:Georgia,serif;font-size:26px;font-weight:normal}
 .calculator select{max-width:400px;margin:15px auto}
 .calc-result{font-weight:bold;color:#98783c;margin-top:15px}
-.faq{max-width:800px;margin:auto}
-.faq-item{border-bottom:1px solid var(--border)}
-.faq-question{
-  width:100%;
-  border:0;
-  background:none;
-  padding:20px 3px;
-  text-align:left;
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  font-family:Georgia,serif;
-  font-size:19px;
-  color:var(--black);
-}
-.faq-answer{display:none;color:var(--gray);font-size:14px;padding:0 3px 20px}
+#faq{background:#f8f6f1}
+#faq .section-head{margin-bottom:30px}
+.faq{max-width:800px;margin:auto;display:grid;gap:11px}
+.faq-item{background:#fff;border:1px solid #e7e0d2;border-radius:13px;overflow:hidden;box-shadow:0 5px 16px #3b342508;transition:border-color .2s,box-shadow .2s}
+.faq-item.open{border-color:#c5a45c;box-shadow:0 8px 22px #3b342510}
+.faq-question{width:100%;border:0;background:transparent;padding:19px 20px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:15px;font-family:Georgia,serif;font-size:17px;line-height:1.4;color:var(--black)}
+.faq-question span{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:50%;background:#f3eee3;color:#98783c;font-family:Arial,sans-serif;font-size:20px;transition:transform .2s,background .2s}
+.faq-item.open .faq-question span{background:#c5a45c;color:#211f1a;transform:rotate(45deg)}
+.faq-answer{display:none;color:#68645d;font-size:14px;line-height:1.75;padding:0 20px 20px}
 .faq-item.open .faq-answer{display:block}
-.faq-item.open .faq-question span{transform:rotate(45deg)}
+@media(max-width:480px){.faq-question{padding:17px 15px;font-size:16px}.faq-answer{padding:0 15px 17px}}
 .booking{
   background:var(--black);
   color:white;
