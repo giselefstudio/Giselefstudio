@@ -353,6 +353,26 @@ header{
   background:#fff;
 }
 .booking-form button{width:100%;margin-top:22px}
+.booking .section-head{margin-bottom:34px}
+.booking-steps{max-width:700px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.booking-steps>div{display:flex;align-items:center;gap:9px;padding:12px 10px;border:1px solid #ffffff25;background:#ffffff0b;color:#eee}
+.booking-steps span{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:var(--gold);color:#211f1a;font-size:11px;font-weight:bold}
+.booking-steps strong{font-size:11px;letter-spacing:.3px;font-weight:600}
+.booking-form{border-radius:4px;border-top:4px solid var(--gold);box-shadow:0 16px 45px #0003}
+.booking-form label{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#4a4945}
+.booking-form input,.booking-form select,.booking-form textarea{border-radius:3px;transition:border-color .2s,box-shadow .2s}
+.booking-form input:focus,.booking-form select:focus,.booking-form textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #c5a45c25}
+#priceSummary{padding:14px 16px;background:#f7f3e9;border-left:3px solid var(--gold);border-radius:2px;color:#5c5139;font-size:13px;line-height:1.6}
+#availabilityNote{padding:0 2px;line-height:1.6}
+.booking-form>button[type="submit"],#confirmBooking{border-radius:3px;box-shadow:0 5px 14px #c5a45c35}
+.booking-form>button[type="submit"]:hover,#confirmBooking:hover{filter:brightness(1.05)}
+.booking-form>.deposit-note:last-of-type{padding:12px 14px;background:#f7f7f5;border:1px solid #ece9e2;line-height:1.6;border-radius:3px}
+@media(max-width:480px){
+  .booking-steps{gap:5px}
+  .booking-steps>div{padding:9px 6px;gap:6px;flex-direction:column;text-align:center}
+  .booking-steps strong{font-size:10px}
+  .booking-form{padding:22px 16px}
+}
 .deposit-note{font-size:12px;color:#777;margin-top:16px}
 .booking-preview{display:none;margin-top:20px;padding:18px;border:1px solid var(--gold);background:#fffdf8;border-radius:8px}
 .booking-preview h3{font-family:Georgia,serif;font-weight:normal;margin:0 0 12px;color:var(--dark)}
@@ -763,9 +783,14 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
     <div class="section-head">
       <div class="kicker">Seu momento chegou</div>
       <h2 class="heading">Vamos agendar?</h2>
-      <p class="section-intro">Preencha os dados e envie sua solicitação diretamente para o WhatsApp.</p>
+      <p class="section-intro">Escolha seu procedimento, confira o investimento e encontre um horário. Vou receber sua solicitação pelo WhatsApp para confirmar tudo com carinho.</p>
     </div>
 
+    <div class="booking-steps" aria-label="Etapas do agendamento">
+      <div><span>01</span><strong>Procedimento</strong></div>
+      <div><span>02</span><strong>Data e horário</strong></div>
+      <div><span>03</span><strong>Confirmação</strong></div>
+    </div>
     <form class="booking-form" id="bookingForm">
       <label for="name">Seu nome</label>
       <input id="name" required placeholder="Como podemos te chamar?">
