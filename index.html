@@ -232,21 +232,58 @@ header{
 .mapping-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:35px;
+  gap:42px;
   align-items:center;
 }
 .mapping-visual{
-  background:#e8e4dc;
-  border:1px solid var(--border);
-  padding:25px;
-  min-height:280px;
+  position:relative;
+  background:linear-gradient(145deg,#f2eee6,#ded8cb);
+  border:1px solid #c9b98f;
+  border-radius:20px;
+  padding:30px;
+  min-height:300px;
   display:flex;
   align-items:center;
   justify-content:center;
+  box-shadow:0 16px 38px #00000012;
+  overflow:hidden;
 }
-.mapping-visual svg{width:100%;max-width:440px}
-.mapping-copy p{color:var(--gray);margin:12px 0}
-.mapping-copy ul{padding-left:20px;color:var(--gray);font-size:14px}
+.mapping-visual::before,.mapping-visual::after{
+  content:"";
+  position:absolute;
+  border:1px solid #b49a6255;
+  border-radius:50%;
+  width:240px;height:240px;
+  pointer-events:none;
+}
+.mapping-visual::after{width:290px;height:290px}
+.mapping-visual svg{width:100%;max-width:440px;position:relative;z-index:1}
+.mapping-copy .kicker{letter-spacing:2px}
+.mapping-copy .heading{margin-bottom:14px}
+.mapping-copy p{color:var(--gray);margin:12px 0;line-height:1.75}
+.mapping-copy ul{
+  list-style:none;
+  padding:0;
+  margin:20px 0 0;
+  display:grid;
+  gap:11px;
+  color:var(--gray);
+  font-size:14px;
+}
+.mapping-copy li{
+  position:relative;
+  padding:11px 14px 11px 39px;
+  background:#f4f1eb;
+  border:1px solid #e6dfd1;
+  border-radius:10px;
+}
+.mapping-copy li::before{
+  content:"✓";
+  position:absolute;
+  left:14px;
+  color:#98783c;
+  font-weight:bold;
+}
 .quiz{
   max-width:700px;
   margin:auto;
@@ -610,7 +647,7 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
 <section id="mapeamento">
   <div class="container mapping-grid">
     <div class="mapping-visual">
-      <svg viewBox="0 0 430 220" role="img" aria-label="Ilustração de mapeamento de cílios">
+      <svg viewBox="0 0 430 220" role="img" aria-label="Ilustração de mapeamento personalizado dos cílios">
         <path d="M35 125 Q215 5 395 125 Q215 210 35 125Z"
           fill="none" stroke="#98783c" stroke-width="3"/>
         <path d="M35 125 Q215 5 395 125"
@@ -618,24 +655,29 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
         <path d="M75 105 L60 75 M110 83 L103 48 M150 68 L150 32 M195 59 L197 24 M240 62 L247 29 M285 76 L300 44 M330 95 L350 68"
           stroke="#303030" stroke-width="3" stroke-linecap="round"/>
         <path d="M35 125 Q215 205 395 125" fill="none" stroke="#98783c" stroke-width="2"/>
-        <text x="215" y="188" text-anchor="middle" fill="#71664e" font-size="12">ILUSTRAÇÃO DE MAPEAMENTO</text>
+        <circle cx="75" cy="105" r="4" fill="#98783c"/>
+        <circle cx="150" cy="68" r="4" fill="#98783c"/>
+        <circle cx="240" cy="62" r="4" fill="#98783c"/>
+        <circle cx="330" cy="95" r="4" fill="#98783c"/>
+        <text x="215" y="188" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">MAPEAMENTO PERSONALIZADO</text>
       </svg>
     </div>
     <div class="mapping-copy">
-      <div class="kicker">Personalização</div>
+      <div class="kicker">Cuidado em cada detalhe</div>
       <h2 class="heading">Cada olhar é único.</h2>
       <p>
-        O mapeamento ajuda a distribuir os comprimentos dos fios
-        para construir o efeito desejado.
+        Antes da aplicação, observo o formato dos olhos, a direção
+        e a resistência dos fios naturais para planejar um resultado
+        bonito, confortável e adequado para cada cliente.
       </p>
       <p>
-        A escolha deve considerar o formato dos olhos, os fios
-        naturais e o resultado que a cliente procura.
+        O mapeamento define a distribuição dos comprimentos e ajuda
+        a construir o efeito escolhido, sempre respeitando os fios naturais.
       </p>
       <ul>
-        <li>Avaliação individualizada</li>
-        <li>Escolha do efeito e dos comprimentos</li>
-        <li>Respeito aos fios naturais</li>
+        <li>Avaliação individual do olhar</li>
+        <li>Escolha personalizada do efeito e dos comprimentos</li>
+        <li>Atenção à saúde e ao limite dos fios naturais</li>
       </ul>
     </div>
   </div>
