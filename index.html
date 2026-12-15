@@ -258,6 +258,16 @@ header{
 }
 .mapping-visual::after{width:290px;height:290px}
 .mapping-visual svg{width:100%;max-width:440px;position:relative;z-index:1}
+.mapping-diagram-heading{position:relative;z-index:1;color:#8a6b35;font-size:11px;font-weight:700;letter-spacing:1.7px;text-align:center;margin-bottom:8px}
+.mapping-visual{display:flex;flex-direction:column;gap:8px}
+.mapping-visual svg{width:100%;max-width:440px;position:relative;z-index:1;overflow:visible}
+.lash-map{display:none}
+.lash-map.active{display:inline}
+.mapping-selector{display:flex;gap:7px;width:100%;position:relative;z-index:2}
+.mapping-choice{flex:1;border:1px solid #b9a16e;border-radius:24px;background:#fffaf0;color:#514735;padding:10px 7px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.mapping-choice.active,.mapping-choice:hover{background:#292722;color:#e4c77f;border-color:#292722}
+.mapping-visual-note{position:relative;z-index:1;margin:0;color:#514735;font-size:13px;line-height:1.5;text-align:center;font-weight:600}
+.mapping-visual-disclaimer{position:relative;z-index:1;margin:0;color:#756d60;font-size:10px;line-height:1.5;text-align:center}
 .mapping-copy .kicker{letter-spacing:2px}
 .mapping-copy .heading{margin-bottom:14px}
 .mapping-copy p{color:var(--gray);margin:12px 0;line-height:1.75}
@@ -643,20 +653,34 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
 <section id="mapeamento">
   <div class="container mapping-grid">
     <div class="mapping-visual">
-      <svg viewBox="0 0 430 220" role="img" aria-label="Ilustração de mapeamento personalizado dos cílios">
-        <path d="M35 125 Q215 5 395 125 Q215 210 35 125Z"
-          fill="none" stroke="#98783c" stroke-width="3"/>
-        <path d="M35 125 Q215 5 395 125"
-          fill="none" stroke="#303030" stroke-width="2"/>
-        <path d="M75 105 L60 75 M110 83 L103 48 M150 68 L150 32 M195 59 L197 24 M240 62 L247 29 M285 76 L300 44 M330 95 L350 68"
-          stroke="#303030" stroke-width="3" stroke-linecap="round"/>
-        <path d="M35 125 Q215 205 395 125" fill="none" stroke="#98783c" stroke-width="2"/>
-        <circle cx="75" cy="105" r="4" fill="#98783c"/>
-        <circle cx="150" cy="68" r="4" fill="#98783c"/>
-        <circle cx="240" cy="62" r="4" fill="#98783c"/>
-        <circle cx="330" cy="95" r="4" fill="#98783c"/>
-        <text x="215" y="188" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">MAPEAMENTO PERSONALIZADO</text>
+      <div class="mapping-diagram-heading">VISUALIZE OS MAPEAMENTOS</div>
+      <svg id="mappingDiagram" viewBox="0 0 430 220" role="img" aria-label="Desenho ilustrativo do mapeamento Gatinho">
+        <path d="M35 125 Q215 5 395 125 Q215 210 35 125Z" fill="#fffaf0" stroke="#98783c" stroke-width="3"/>
+        <path d="M35 125 Q215 5 395 125" fill="none" stroke="#303030" stroke-width="2.5"/>
+        <g id="lashMapGatinho" class="lash-map active">
+          <path d="M48 119 L35 91 M78 103 L62 69 M110 84 L91 47 M145 68 L128 29 M180 58 L165 17 M215 57 L205 15 M250 64 L247 22 M285 77 L292 34 M320 94 L337 54 M355 111 L380 77" fill="none" stroke="#292722" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#98783c"><circle cx="48" cy="119" r="4"/><circle cx="110" cy="84" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="250" cy="64" r="4"/><circle cx="320" cy="94" r="4"/></g>
+          <text x="215" y="195" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">MAIOR COMPRIMENTO NO CANTO EXTERNO</text>
+        </g>
+        <g id="lashMapEsquilo" class="lash-map">
+          <path d="M48 119 L35 91 M78 103 L62 69 M110 84 L91 47 M145 68 L128 29 M180 58 L165 17 M215 57 L205 15 M250 64 L247 22 M285 77 L292 34 M320 94 L337 54 M355 111 L380 77" fill="none" stroke="#292722" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#98783c"><circle cx="48" cy="119" r="4"/><circle cx="110" cy="84" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="250" cy="64" r="4"/><circle cx="320" cy="94" r="4"/></g>
+          <path d="M48 119 L35 96 M78 103 L62 73 M110 84 L91 53 M145 68 L128 35 M180 58 L165 17 M215 57 L205 15 M250 64 L247 28 M285 77 L292 44 M320 94 L337 64 M355 111 L380 96" fill="none" stroke="#292722" stroke-width="0"/>
+          <text x="215" y="195" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">PICO ANTES DO CANTO EXTERNO</text>
+        </g>
+        <g id="lashMapBoneca" class="lash-map">
+          <path d="M48 119 L35 91 M78 103 L62 69 M110 84 L91 47 M145 68 L128 29 M180 58 L165 17 M215 57 L205 15 M250 64 L247 22 M285 77 L292 34 M320 94 L337 54 M355 111 L380 77" fill="none" stroke="#292722" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#98783c"><circle cx="48" cy="119" r="4"/><circle cx="110" cy="84" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="250" cy="64" r="4"/><circle cx="320" cy="94" r="4"/></g>
+          <text x="215" y="195" text-anchor="middle" fill="#71664e" font-size="12" letter-spacing="2">MAIOR COMPRIMENTO NO CENTRO</text>
+        </g>
       </svg>
+      <div class="mapping-selector" role="group" aria-label="Escolha o mapeamento para visualizar">
+        <button type="button" class="mapping-choice active" data-map-choice="gatinho" aria-pressed="true">Gatinho</button>
+        <button type="button" class="mapping-choice" data-map-choice="esquilo" aria-pressed="false">Esquilo</button>
+        <button type="button" class="mapping-choice" data-map-choice="boneca" aria-pressed="false">Boneca</button>
+      </div>
+      <p class="mapping-visual-note" id="mappingVisualNote">Maior comprimento no canto externo para alongar o olhar.</p>
+      <p class="mapping-visual-disclaimer">Ilustração demonstrativa. O desenho e os comprimentos são adaptados para cada olhar.</p>
     </div>
     <div class="mapping-copy">
       <div class="kicker">Cuidado em cada detalhe</div>
@@ -1083,6 +1107,30 @@ function toggleMenu(){
 document.querySelectorAll(".nav-links a").forEach(link=>{
   link.addEventListener("click",()=>{
     document.getElementById("navLinks").classList.remove("show");
+  });
+});
+
+// MOSTRUÁRIO INTERATIVO DE MAPEAMENTOS
+const mappingDescriptions = {
+  gatinho: "Maior comprimento no canto externo para alongar o olhar.",
+  esquilo: "Pico de comprimento antes do canto externo para criar efeito de elevação.",
+  boneca: "Maior comprimento no centro para dar destaque e sensação de olhar mais aberto."
+};
+document.querySelectorAll("[data-map-choice]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const selected=button.dataset.mapChoice;
+    document.querySelectorAll("[data-map-choice]").forEach(item=>{
+      const active=item===button;
+      item.classList.toggle("active",active);
+      item.setAttribute("aria-pressed",active?"true":"false");
+    });
+    document.querySelectorAll(".lash-map").forEach(group=>{
+      group.classList.toggle("active",group.id==="lashMap"+selected.charAt(0).toUpperCase()+selected.slice(1));
+    });
+    const note=document.getElementById("mappingVisualNote");
+    if(note) note.textContent=mappingDescriptions[selected];
+    const diagram=document.getElementById("mappingDiagram");
+    if(diagram) diagram.setAttribute("aria-label","Desenho ilustrativo do mapeamento "+selected);
   });
 });
 
