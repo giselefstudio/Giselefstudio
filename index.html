@@ -1556,7 +1556,10 @@ document.getElementById("expenseForm").addEventListener("submit",async event=>{
       headers:{...adminHeaders(adminSession.access_token),"Prefer":"return=minimal"},
       body:JSON.stringify(payload)
     });
-    if(!response.ok) throw new Error("Não foi possível salvar. Confira os dados e tente novamente.");
+    if(!response.ok){
+      const details=await response.text();
+      throw new Error("Erro ao salvar ("+response.status+"): "+details);
+    }
     document.getElementById("expenseForm").reset();
     document.getElementById("expenseDate").value=new Date().toLocaleDateString("en-CA");
     await loadExpenses();
