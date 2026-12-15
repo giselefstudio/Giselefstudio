@@ -428,6 +428,8 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .admin-calendar-day:disabled{opacity:.35}
 .admin-calendar-day.selected{border:2px solid var(--gold);background:#f3eddf}
 .admin-calendar-day.has-bookings{background:#f7f1e3}
+.admin-calendar-day.full-day{background:#eee2c8;border:1px solid #9a7434}
+.admin-calendar-day .full-day-label{font-size:8px;font-weight:bold;letter-spacing:.3px;color:#76551f}
 .admin-calendar-day strong{font-size:13px;font-weight:normal}
 .admin-calendar-day small{font-size:9px;color:#8a6b32}
 .admin-calendar-hint{font-size:11px;color:var(--gray);margin:12px 0 0!important}
@@ -1391,6 +1393,32 @@ function renderAdminSummary(){
 }
 let calendarMonth = new Date();
 calendarMonth.setDate(1);
+function isAdminDayFull(dateKey){
+  if(typeof closedDates!=="undefined" && closedDates.has(dateKey)) return false;
+  const active=allAppointments.filter(item=>item.appointment_date===dateKey && item.status!=="cancelled");
+  if(!active.length) return false;
+  const [year,month,day]=dateKey.split("-").map(Number);
+  const weekday=new Date(year,month-1,day).getDay();
+  const mondayOrTuesday=weekday===1 || weekday===2;
+  const firstHour=mondayOrTuesday?10:9;
+  const lastBrows=mondayOrTuesday?19:15;
+  const lastLashes=mondayOrTuesday?16:11;
+  const bookings=active.map(item=>{
+    const service=String(item.service||"").toLowerCase();
+    const hasLashes=service.includes("cílios") || service.includes("cilios") || service.includes("lash") || service.includes("volume") || service.includes("fox") || service.includes("egípcio") || service.includes("egipcio");
+    const hasBrows=service.includes("sobrancelha") || service.includes("design") || service.includes("henna") || service.includes("brow");
+    const duration=hasLashes && hasBrows ? 270 : hasLashes ? 210 : 60;
+    return {start:timeToMinutes(String(item.appointment_time||"00:00").slice(0,5)),end:timeToMinutes(String(item.appointment_time||"00:00").slice(0,5))+duration};
+  });
+  const hasFreeStart=(duration,lastStart)=>{
+    for(let hour=firstHour;hour<=lastStart;hour++){
+      const start=hour*60,end=start+duration;
+      if(!bookings.some(item=>start<item.end && end>item.start)) return true;
+    }
+    return false;
+  };
+  return !hasFreeStart(60,lastBrows) && !hasFreeStart(210,lastLashes);
+}
 function renderAdminCalendar(){
   const monthTitle=document.getElementById("calendarMonth");
   const grid=document.getElementById("calendarGrid");
@@ -1414,12 +1442,14 @@ function renderAdminCalendar(){
   }
   for(let day=1;day<=daysInMonth;day++){
     const dateKey=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-    const count=allAppointments.filter(item=>item.appointment_date===dateKey).length;
+    const dayAppointments=allAppointments.filter(item=>item.appointment_date===dateKey);
+    const count=dayAppointments.length;
+    const full=isAdminDayFull(dateKey);
     const button=document.createElement("button");
     button.type="button";
-    button.className="admin-calendar-day"+(count?" has-bookings":"")+(selectedDate===dateKey?" selected":"");
-    button.innerHTML="<strong>"+day+"</strong>"+(count?"<small>"+count+(count===1?" horário":" horários")+"</small>":"");
-    button.setAttribute("aria-label",day+" de "+monthTitle.textContent+(count?", "+count+" agendamentos":""));
+    button.className="admin-calendar-day"+(count?" has-bookings":"")+(full?" full-day":"")+(selectedDate===dateKey?" selected":"");
+    button.innerHTML="<strong>"+day+"</strong>"+(count?"<small>"+count+(count===1?" horário":" horários")+"</small>":"")+(full?"<small class='full-day-label'>LOTADO</small>":"");
+    button.setAttribute("aria-label",day+" de "+monthTitle.textContent+(count?", "+count+" agendamentos":"")+(full?", agenda lotada":""));
     button.addEventListener("click",()=>{
       filterDate.value=dateKey;
       renderAdminCalendar();
