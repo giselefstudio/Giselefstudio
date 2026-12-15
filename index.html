@@ -293,25 +293,20 @@ header{
   font-size:12px;
 }
 .tab.active{background:var(--black);color:var(--gold2)}
+.price-area{max-width:760px;margin:auto;background:#fff;border:1px solid #d8d0c0;border-radius:16px;overflow:hidden;box-shadow:0 14px 35px #3b34251a}
+.price-area .tabs{display:flex;justify-content:center;gap:10px;padding:18px 18px 14px;background:#f7f5f0}
+.price-area .tab{flex:1;max-width:220px;padding:13px 18px;border-radius:30px;border:1px solid var(--gold);color:var(--black);background:transparent;font-size:11px;font-weight:bold;letter-spacing:.7px}
+.price-area .tab.active{background:var(--black);color:var(--gold2);box-shadow:0 4px 12px #0002}
 .price-table{width:100%;border-collapse:collapse;background:white}
-.price-table th{
-  background:var(--black);
-  color:var(--gold2);
-  text-align:left;
-  padding:15px;
-  font-size:12px;
-  letter-spacing:1px;
-}
-.price-table td{padding:15px;border-bottom:1px solid var(--border);font-size:14px}
-.price-table td:last-child{text-align:right;font-weight:bold;color:#98783c}
-.price-note{text-align:center;font-size:12px;color:var(--gray);margin-top:16px}
-.calculator{
-  background:#e9e5dc;
-  padding:30px;
-  max-width:700px;
-  margin:45px auto 0;
-  text-align:center;
-}
+.price-table th{background:var(--black);color:var(--gold2);text-align:left;padding:15px 20px;font-size:11px;letter-spacing:1px}
+.price-table td{padding:15px 20px;border-bottom:1px solid #eeeae2;font-size:14px}
+.price-table tr:last-child td{border-bottom:0}
+.price-table tbody tr:nth-child(even){background:#fbfaf7}
+.price-table td:last-child{text-align:right;font-weight:bold;color:#98783c;white-space:nowrap}
+.price-note{text-align:center;font-size:12px;color:var(--gray);margin:0;padding:15px;background:#f7f5f0}
+.calculator{background:#fff;padding:30px;max-width:700px;margin:35px auto 0;text-align:center;border:1px solid #d8d0c0;border-top:3px solid var(--gold);border-radius:16px;box-shadow:0 10px 28px #3b342512}
+.calculator select{border-radius:10px;padding:13px 16px}
+.calc-result{font-weight:600;color:#80632e;margin-top:15px;line-height:1.8}
 .calculator h3{font-family:Georgia,serif;font-size:26px;font-weight:normal}
 .calculator select{max-width:400px;margin:15px auto}
 .calc-result{font-weight:bold;color:#98783c;margin-top:15px}
@@ -1086,18 +1081,22 @@ const applicationPrices=[
   ["Volume Glamour","R$ 110,00"],
   ["Efeito Fox","R$ 110,00"],
   ["Design personalizado","R$ 35,00"],
-  ["Design com henna","R$ 45,00"],
-  ["Brow Lamination","R$ 85,00"],
-  ["Lash Lifting","R$ 85,00"],
-  ["Hydragloss","R$ 85,00"],
-  ["Spa labial","R$ 15,00"]
+  ["Design com henna","R$ 50,00"],
+  ["Brow Lamination","R$ 90,00"],
+  ["Lash Lifting","R$ 90,00"],
+  ["Hydragloss","R$ 90,00"],
+  ["Spa labial","R$ 20,00"]
 ];
 
 const maintenancePrices=[
-  ["Volume Brasileiro","Consultar"],
-  ["Volume Egípcio","Consultar"],
-  ["Volume Glamour","Consultar"],
-  ["Efeito Fox","Consultar"]
+  ["Volume Brasileiro · até 15 dias","R$ 54,00"],
+  ["Volume Brasileiro · 16 a 21 dias","R$ 63,00"],
+  ["Volume Egípcio · até 15 dias","R$ 60,00"],
+  ["Volume Egípcio · 16 a 21 dias","R$ 70,00"],
+  ["Volume Glamour · até 15 dias","R$ 66,00"],
+  ["Volume Glamour · 16 a 21 dias","R$ 77,00"],
+  ["Efeito Fox · até 15 dias","R$ 66,00"],
+  ["Efeito Fox · 16 a 21 dias","R$ 77,00"]
 ];
 
 function showPrices(type,button){
@@ -1109,7 +1108,7 @@ function showPrices(type,button){
   ).join("");
   document.getElementById("priceNote").textContent=
     type==="application"?"Valores de aplicação completa.":
-    "Manutenção: até 15 dias ou de 16 a 21 dias. Consulte os valores antes de agendar.";
+    "Valores conforme a técnica e o prazo de retorno. Acima de 21 dias, avaliamos a necessidade de nova aplicação.";
 }
 
 // CALCULADORA
@@ -1117,9 +1116,9 @@ function calculateMaintenance(){
   const value=document.getElementById("days").value;
   const result=document.getElementById("calcResult");
   if(value==="15"){
-    result.textContent="Você está na faixa de até 15 dias. Consulte o valor da manutenção.";
+    result.textContent="Até 15 dias: Brasileiro R$ 54 | Egípcio R$ 60 | Glamour R$ 66 | Fox R$ 66.";
   }else if(value==="21"){
-    result.textContent="Você está na faixa de 16 a 21 dias. Consulte o valor da manutenção.";
+    result.textContent="De 16 a 21 dias: Brasileiro R$ 63 | Egípcio R$ 70 | Glamour R$ 77 | Fox R$ 77.";
   }else if(value==="22"){
     result.textContent="Acima de 21 dias, pode ser necessária uma nova aplicação. Vamos avaliar pelo WhatsApp.";
   }else{
