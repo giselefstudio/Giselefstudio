@@ -876,6 +876,16 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
         <div class="admin-stat"><strong id="sumReceived">R$ 0,00</strong><span>Total recebido</span></div>
         <div class="admin-stat"><strong id="sumExpected">R$ 0,00</strong><span>Previsto confirmados</span></div>
       </div>
+      <section class="admin-calendar" aria-label="Faturamento mensal">
+        <h3>Faturamento do mês: <span id="revenueMonth">—</span></h3>
+        <p>Valores associados ao mês da data do atendimento.</p>
+        <div class="admin-summary">
+          <div class="admin-stat"><strong id="monthDeposits">R$ 0,00</strong><span>Sinais recebidos</span></div>
+          <div class="admin-stat"><strong id="monthRemaining">R$ 0,00</strong><span>Restantes recebidos</span></div>
+          <div class="admin-stat"><strong id="monthReceived">R$ 0,00</strong><span>Total recebido</span></div>
+          <div class="admin-stat"><strong id="monthExpected">R$ 0,00</strong><span>Previsto confirmado</span></div>
+        </div>
+      </section>
       <div class="admin-calendar" aria-label="Calendário de agendamentos">
         <div class="admin-calendar-head">
           <button type="button" id="calendarPrev" aria-label="Mês anterior">‹</button>
@@ -1405,9 +1415,25 @@ function renderAdminSummary(){
   document.getElementById("sumRemaining").textContent=money(remaining);
   document.getElementById("sumReceived").textContent=money(deposits+remaining);
   document.getElementById("sumExpected").textContent=money(expected);
+  renderMonthlyRevenue();
 }
 let calendarMonth = new Date();
 calendarMonth.setDate(1);
+function renderMonthlyRevenue(){
+  const year=calendarMonth.getFullYear();
+  const month=String(calendarMonth.getMonth()+1).padStart(2,"0");
+  const monthKey=year+"-"+month;
+  const monthItems=allAppointments.filter(item=>String(item.appointment_date||"").startsWith(monthKey));
+  const validPrice=item=>item.price!==null && item.price!==undefined && Number.isFinite(Number(item.price)) ? Number(item.price) : 0;
+  const deposits=monthItems.filter(item=>item.deposit_received===true).reduce((sum,item)=>sum+Number(item.deposit||validPrice(item)*0.5),0);
+  const remaining=monthItems.filter(item=>item.remaining_received===true).reduce((sum,item)=>sum+Math.max(0,validPrice(item)-Number(item.deposit||validPrice(item)*0.5)),0);
+  const expected=monthItems.filter(item=>item.status==="confirmed").reduce((sum,item)=>sum+validPrice(item),0);
+  document.getElementById("revenueMonth").textContent=calendarMonth.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  document.getElementById("monthDeposits").textContent=money(deposits);
+  document.getElementById("monthRemaining").textContent=money(remaining);
+  document.getElementById("monthReceived").textContent=money(deposits+remaining);
+  document.getElementById("monthExpected").textContent=money(expected);
+}
 function isAdminDayFull(dateKey){
   if(typeof closedDates!=="undefined" && closedDates.has(dateKey)) return false;
   const active=allAppointments.filter(item=>item.appointment_date===dateKey && item.status!=="cancelled");
@@ -1476,10 +1502,12 @@ function renderAdminCalendar(){
 document.getElementById("calendarPrev").addEventListener("click",()=>{
   calendarMonth.setMonth(calendarMonth.getMonth()-1);
   renderAdminCalendar();
+  renderMonthlyRevenue();
 });
 document.getElementById("calendarNext").addEventListener("click",()=>{
   calendarMonth.setMonth(calendarMonth.getMonth()+1);
   renderAdminCalendar();
+  renderMonthlyRevenue();
 });
 function renderAppointments(){
   const selectedDate = filterDate.value;
