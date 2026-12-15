@@ -654,33 +654,40 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
   <div class="container mapping-grid">
     <div class="mapping-visual">
       <div class="mapping-diagram-heading">VISUALIZE OS MAPEAMENTOS</div>
-      <svg id="mappingDiagram" viewBox="0 0 430 250" role="img" aria-label="Ilustração de um olho com cílios e mapeamento selecionável">
+      <svg id="mappingDiagram" viewBox="0 0 430 270" role="img" aria-label="Ilustração de olho com extensão de cílios">
   <defs>
-    <linearGradient id="eyeSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d7bd"/><stop offset="1" stop-color="#cdbb9d"/></linearGradient>
-    <radialGradient id="irisTone"><stop offset="0" stop-color="#5a4630"/><stop offset=".55" stop-color="#9b7950"/><stop offset="1" stop-color="#4b3929"/></radialGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9c1"/><stop offset="1" stop-color="#c79e7e"/></linearGradient>
+    <radialGradient id="irisGrad"><stop offset="0" stop-color="#211812"/><stop offset=".35" stop-color="#725034"/><stop offset=".78" stop-color="#b18a59"/><stop offset="1" stop-color="#493321"/></radialGradient>
+    <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b77f68"/><stop offset=".55" stop-color="#e7bca1"/><stop offset="1" stop-color="#f6dfcb"/></linearGradient>
+    <filter id="softShadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
-  <path d="M28 130 Q215 -2 402 130 Q215 260 28 130Z" fill="url(#eyeSkin)" opacity=".34"/>
-  <path d="M42 132 C112 45 308 45 388 132 C310 213 116 213 42 132Z" fill="#fffdf8" stroke="#8c795c" stroke-width="2.2"/>
-  <ellipse cx="215" cy="130" rx="48" ry="53" fill="url(#irisTone)"/>
-  <ellipse cx="215" cy="130" rx="25" ry="31" fill="#29241f"/>
-  <circle cx="230" cy="111" r="10" fill="#fff" opacity=".8"/>
-  <path d="M42 132 C112 45 308 45 388 132" fill="none" stroke="#292722" stroke-width="5" stroke-linecap="round"/>
-  <path d="M42 132 C116 215 310 215 388 132" fill="none" stroke="#9b8260" stroke-width="2.1" stroke-linecap="round"/>
-  <path d="M67 81 Q215 -1 363 81" fill="none" stroke="#b49a75" stroke-width="2" opacity=".75"/>
-  <g id="lashMapGatinho" class="lash-map active" fill="none" stroke="#211f1c" stroke-width="2.7" stroke-linecap="round">
-    <path d="M48 125 L34 104 M65 109 L47 81 M88 91 L69 58 M112 77 L91 41 M138 64 L120 27 M164 55 L149 18 M190 50 L180 12 M216 49 L211 9 M242 52 L246 10 M268 59 L280 17 M294 70 L315 28 M320 86 L346 48 M345 105 L378 73 M367 123 L401 103"/>
-    <path d="M56 118 L43 99 M78 99 L62 75 M101 83 L85 52 M126 69 L111 38 M151 59 L138 29 M178 53 L168 23 M203 50 L197 20 M229 50 L230 20 M255 55 L263 25 M281 64 L295 35 M307 78 L326 53 M333 96 L359 70" stroke-width="1.35" opacity=".8"/>
+  <path d="M20 145 Q215 -18 410 145 Q215 294 20 145Z" fill="url(#skinGrad)"/>
+  <path d="M48 137 Q215 26 382 137 Q215 235 48 137Z" fill="#9e6656" opacity=".20" filter="url(#softShadow)"/>
+  <path d="M45 138 Q215 30 385 138 Q215 246 45 138Z" fill="#fffaf2" stroke="#9c705e" stroke-width="2.4"/>
+  <path d="M45 138 Q215 30 385 138 Q215 246 45 138Z" fill="url(#lidGrad)" opacity=".12"/>
+  <ellipse cx="215" cy="139" rx="52" ry="62" fill="url(#irisGrad)"/>
+  <g stroke="#d4ad78" stroke-width="1.5" opacity=".55"><path d="M215 80V197 M178 92L195 112 M252 92L235 112 M169 140L187 140 M261 140L243 140 M180 180L198 164 M250 180L232 164"/></g>
+  <ellipse cx="215" cy="140" rx="27" ry="34" fill="#171411"/>
+  <circle cx="232" cy="116" r="11" fill="#fff" opacity=".92"/><circle cx="198" cy="157" r="4" fill="#fff" opacity=".45"/>
+  <path d="M45 138 Q215 30 385 138" fill="none" stroke="#49332b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M47 139 Q215 239 383 139" fill="none" stroke="#a66f5c" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M53 105 Q215 -4 377 105" fill="none" stroke="#8d594b" stroke-width="3" opacity=".42"/>
+  <path d="M52 75 Q215 -5 378 75 Q337 59 304 58 Q214 18 124 58 Q84 61 52 75Z" fill="#4b3028"/>
+  <path d="M52 78 Q215 1 378 78" fill="none" stroke="#2d211d" stroke-width="2.5"/>
+  <g id="lashMapGatinho" class="lash-map active" fill="none" stroke="#241a17" stroke-linecap="round">
+    <path d="M50 132 Q39 113 25 99 M66 119 Q53 91 39 72 M84 105 Q69 72 55 48 M105 91 Q90 54 79 29 M129 77 Q116 39 107 12 M154 65 Q144 28 139 3 M180 56 Q173 22 171 0 M207 52 Q205 18 207 -2 M234 53 Q239 18 245 0 M260 59 Q272 25 283 5 M286 70 Q304 39 321 17 M311 84 Q337 57 357 39 M337 103 Q367 82 390 67 M363 124 Q394 108 414 99" stroke-width="3.2"/>
+    <path d="M54 129Q42 111 33 101 M73 113Q60 88 49 73 M94 98Q82 69 70 49 M117 84Q106 54 97 32 M142 72Q134 43 128 22 M168 62Q162 36 159 17 M194 55Q191 31 191 13 M221 54Q223 30 227 12 M248 57Q254 33 261 15 M275 65Q285 43 295 27 M301 77Q317 57 331 43 M328 94Q346 77 361 66" stroke-width="1.4" opacity=".8"/>
   </g>
-  <g id="lashMapEsquilo" class="lash-map" fill="none" stroke="#211f1c" stroke-width="2.7" stroke-linecap="round">
-    <path d="M48 125 L34 104 M65 109 L47 81 M88 91 L69 58 M112 77 L91 41 M138 64 L120 27 M164 55 L149 18 M190 50 L180 12 M216 49 L211 9 M242 52 L246 10 M268 59 L280 17 M294 70 L312 32 M320 86 L333 54 M345 105 L363 78 M367 123 L390 107"/>
-    <path d="M56 118 L43 99 M78 99 L62 75 M101 83 L85 52 M126 69 L111 38 M151 59 L138 29 M178 53 L168 23 M203 50 L197 20 M229 50 L230 20 M255 55 L263 25 M281 64 L293 36 M307 78 L322 55 M333 96 L350 77" stroke-width="1.35" opacity=".8"/>
+  <g id="lashMapEsquilo" class="lash-map" fill="none" stroke="#241a17" stroke-linecap="round">
+    <path d="M50 132Q39 113 25 99 M66 119Q53 91 39 72 M84 105Q69 72 55 48 M105 91Q90 54 79 29 M129 77Q116 39 107 12 M154 65Q144 28 139 3 M180 56Q173 22 171 0 M207 52Q205 18 207 -2 M234 53Q239 18 245 0 M260 59Q272 25 283 5 M286 70Q301 39 313 21 M311 84Q330 60 342 45 M337 103Q354 85 368 74 M363 124Q381 112 396 104" stroke-width="3.2"/>
+    <path d="M54 129Q42 111 33 101 M73 113Q60 88 49 73 M94 98Q82 69 70 49 M117 84Q106 54 97 32 M142 72Q134 43 128 22 M168 62Q162 36 159 17 M194 55Q191 31 191 13 M221 54Q223 30 227 12 M248 57Q254 33 261 15 M275 65Q283 43 291 30 M301 77Q313 58 324 47 M328 94Q340 79 351 69" stroke-width="1.4" opacity=".8"/>
   </g>
-  <g id="lashMapBoneca" class="lash-map" fill="none" stroke="#211f1c" stroke-width="2.7" stroke-linecap="round">
-    <path d="M48 125 L34 104 M65 109 L47 81 M88 91 L69 58 M112 77 L91 41 M138 64 L120 27 M164 55 L149 13 M190 50 L180 5 M216 49 L211 2 M242 52 L246 5 M268 59 L280 13 M294 70 L310 36 M320 86 L340 57 M345 105 L369 81 M367 123 L390 107"/>
-    <path d="M56 118 L43 99 M78 99 L62 75 M101 83 L85 52 M126 69 L111 38 M151 59 L138 24 M178 53 L168 18 M203 50 L197 14 M229 50 L230 14 M255 55 L263 18 M281 64 L293 39 M307 78 L326 58 M333 96 L355 80" stroke-width="1.35" opacity=".8"/>
+  <g id="lashMapBoneca" class="lash-map" fill="none" stroke="#241a17" stroke-linecap="round">
+    <path d="M50 132Q39 113 25 99 M66 119Q53 91 39 72 M84 105Q69 72 55 48 M105 91Q90 54 79 29 M129 77Q116 39 107 12 M154 65Q144 22 139 -5 M180 56Q173 11 171 -14 M207 52Q205 5 207 -20 M234 53Q239 5 245 -14 M260 59Q272 22 283 -5 M286 70Q304 39 321 17 M311 84Q337 57 357 39 M337 103Q367 82 390 67 M363 124Q394 108 414 99" stroke-width="3.2"/>
+    <path d="M54 129Q42 111 33 101 M73 113Q60 88 49 73 M94 98Q82 69 70 49 M117 84Q106 54 97 32 M142 72Q134 39 128 13 M168 62Q162 31 159 6 M194 55Q191 25 191 0 M221 54Q223 24 227 0 M248 57Q254 28 261 6 M275 65Q285 40 295 24 M301 77Q317 57 331 43 M328 94Q346 77 361 66" stroke-width="1.4" opacity=".8"/>
   </g>
-  <path d="M42 132 C112 45 308 45 388 132" fill="none" stroke="#211f1c" stroke-width="4.2" stroke-linecap="round"/>
-  <text x="215" y="239" text-anchor="middle" fill="#71664e" font-size="10" letter-spacing="1.5">ILUSTRAÇÃO DO EFEITO NO OLHO</text>
+  <path d="M45 138Q215 30 385 138" fill="none" stroke="#211815" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="215" y="264" text-anchor="middle" fill="#816b51" font-size="11" letter-spacing="1.8">ILUSTRAÇÃO DO MAPEAMENTO</text>
 </svg>
       <div class="mapping-selector" role="group" aria-label="Escolha o mapeamento para visualizar">
         <button type="button" class="mapping-choice active" data-map-choice="gatinho" aria-pressed="true">Gatinho</button>
