@@ -138,7 +138,7 @@ header{
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
 .hero-note{font-size:11px;color:var(--gold2);margin-top:30px;letter-spacing:2px}
 .hero-art{position:absolute;right:8%;bottom:0;width:300px;height:430px;border:1px solid var(--gold);border-radius:160px 160px 0 0;overflow:hidden;z-index:1;box-shadow:0 0 0 10px #c5a45c12,0 18px 45px #0005;background:#35332f}
-.hero-art img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.hero-art img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
 .hero-actions .btn{border-radius:30px;padding:15px 25px}
 .hero-note{display:flex;align-items:center;gap:10px}
 .hero-note:before{content:"";display:inline-block;width:28px;height:1px;background:var(--gold)}
@@ -388,7 +388,7 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
   .nav-links{display:none;width:100%;flex-direction:column;align-items:flex-start;padding:12px 0}
   .nav-links.show{display:flex}
   .hero{min-height:570px}
-  .hero-art{opacity:.25;right:-80px}
+  .hero-art{opacity:.65;right:0;width:240px;height:340px}
   .about-grid,.mapping-grid{grid-template-columns:1fr}
   .gallery-grid{grid-template-columns:repeat(2,1fr)}
   .tech-card{flex-basis:75%}
