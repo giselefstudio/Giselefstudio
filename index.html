@@ -734,6 +734,25 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
         <option>Manutenção de cílios</option>
       </select>
 
+      <div id="maintenanceFields" style="display:none">
+        <label for="maintenanceTechnique">Qual técnica está usando?</label>
+        <select id="maintenanceTechnique">
+          <option value="">Selecione a técnica</option>
+          <option>Volume Brasileiro</option>
+          <option>Volume Egípcio</option>
+          <option>Volume Glamour</option>
+          <option>Efeito Fox</option>
+        </select>
+        <label for="maintenanceDays">Há quantos dias fez a aplicação?</label>
+        <select id="maintenanceDays">
+          <option value="">Selecione o período</option>
+          <option value="15">Até 15 dias</option>
+          <option value="21">De 16 a 21 dias</option>
+          <option value="22">Mais de 21 dias</option>
+        </select>
+      </div>
+      <p id="priceSummary" class="deposit-note" aria-live="polite">O valor e o sinal serão calculados conforme o procedimento escolhido.</p>
+
       <label for="date">Data desejada</label>
       <input id="date" type="date" required>
 
@@ -911,6 +930,63 @@ const dateField=document.getElementById("date");
 const serviceField=document.getElementById("service");
 const timeField=document.getElementById("time");
 const availabilityNote=document.getElementById("availabilityNote");
+const maintenanceFields=document.getElementById("maintenanceFields");
+const maintenanceTechnique=document.getElementById("maintenanceTechnique");
+const maintenanceDays=document.getElementById("maintenanceDays");
+const priceSummary=document.getElementById("priceSummary");
+
+const servicePrices={
+  "Design personalizado":35,
+  "Design com henna":50,
+  "Brow Lamination":90,
+  "Lash Lifting":90,
+  "Hydragloss":90,
+  "Spa labial":20,
+  "Volume Brasileiro":90,
+  "Volume Egípcio":100,
+  "Volume Glamour":110,
+  "Efeito Fox":110
+};
+const maintenanceBasePrices={
+  "Volume Brasileiro":90,
+  "Volume Egípcio":100,
+  "Volume Glamour":110,
+  "Efeito Fox":110
+};
+
+function money(value){
+  return value.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function updatePriceSummary(){
+  const isMaintenance=serviceField.value==="Manutenção de cílios";
+  maintenanceFields.style.display=isMaintenance?"block":"none";
+
+  if(isMaintenance){
+    const technique=maintenanceTechnique.value;
+    const days=maintenanceDays.value;
+    if(!technique||!days){
+      priceSummary.textContent="Selecione a técnica e o período da última aplicação para calcular a manutenção.";
+      return;
+    }
+    if(days==="22"){
+      priceSummary.textContent="Acima de 21 dias, pode ser necessária uma nova aplicação. O valor será avaliado pelo WhatsApp.";
+      return;
+    }
+    const base=maintenanceBasePrices[technique];
+    const percentage=days==="15"?0.60:0.70;
+    const total=Math.round(base*percentage);
+    priceSummary.textContent="Manutenção: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
+    return;
+  }
+
+  const total=servicePrices[serviceField.value];
+  if(!total){
+    priceSummary.textContent="O valor e o sinal serão calculados conforme o procedimento escolhido.";
+    return;
+  }
+  priceSummary.textContent="Valor: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
+}
 const today=new Date();
 const todayLocal=new Date(today.getTime()-today.getTimezoneOffset()*60000)
   .toISOString().split("T")[0];
@@ -1004,8 +1080,13 @@ function updateAvailableTimes(){
     :"Procedimentos de sobrancelhas e demais serviços: reserve 1 hora. De quarta a domingo, último início às 15h.";
 }
 
-serviceField.addEventListener("change",updateAvailableTimes);
+serviceField.addEventListener("change",()=>{
+  updateAvailableTimes();
+  updatePriceSummary();
+});
 dateField.addEventListener("change",updateAvailableTimes);
+maintenanceTechnique.addEventListener("change",updatePriceSummary);
+maintenanceDays.addEventListener("change",updatePriceSummary);
 
 document.getElementById("bookingForm").addEventListener("submit",function(event){
   event.preventDefault();
@@ -1015,6 +1096,26 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
   const date=dateField.value;
   const time=timeField.value;
   const message=document.getElementById("message").value.trim();
+  const isMaintenance=service==="Manutenção de cílios";
+  let total=servicePrices[service];
+  let priceDescription="";
+
+  if(isMaintenance){
+    const technique=maintenanceTechnique.value;
+    const days=maintenanceDays.value;
+    if(!technique||!days){
+      alert("Selecione a técnica e o período da última aplicação.");
+      return;
+    }
+    if(days==="22"){
+      priceDescription="Valor: avaliar pelo WhatsApp (mais de 21 dias desde a aplicação).";
+    }else{
+      total=Math.round(maintenanceBasePrices[technique]*(days==="15"?0.60:0.70));
+      priceDescription="Técnica: "+technique+" • Período: "+(days==="15"?"Até 15 dias":"De 16 a 21 dias")+" • Valor: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
+    }
+  }else if(total){
+    priceDescription="Valor: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
+  }
 
   if(!time){
     alert("Escolha um dos horários disponíveis antes de enviar.");
@@ -1028,6 +1129,8 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
     "Olá, Gisele! Gostaria de solicitar um horário.%0A%0A"+
     "Nome: "+encodeURIComponent(name)+"%0A"+
     "Procedimento: "+encodeURIComponent(service)+"%0A"+
+    (isMaintenance?"Detalhes da manutenção: "+encodeURIComponent(maintenanceTechnique.value+" • "+(maintenanceDays.value==="15"?"Até 15 dias":maintenanceDays.value==="21"?"De 16 a 21 dias":"Mais de 21 dias"))+"%0A":"")+
+    (priceDescription?encodeURIComponent(priceDescription)+"%0A":"")+
     "Data: "+encodeURIComponent(formattedDate)+"%0A"+
     "Horário: "+encodeURIComponent(time)+"%0A"+
     "Observações: "+encodeURIComponent(message||"Nenhuma")+
@@ -1036,6 +1139,7 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
   window.open("https://wa.me/"+phone+"?text="+text,"_blank");
 });
 
+updatePriceSummary();
 updateQuiz();
 </script>
 
