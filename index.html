@@ -405,6 +405,29 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
   .tabs{gap:5px}
   .tab{padding:10px 14px}
 }
+
+/* PAINEL ADMINISTRATIVO */
+.admin-access{background:#171717;color:var(--gold2);padding:14px;text-align:center;font-size:11px;letter-spacing:1px}
+.admin-access button{background:transparent;border:1px solid var(--gold);color:var(--gold2);padding:8px 14px;font-size:11px}
+.admin-panel{display:none;min-height:70vh;padding:55px 0;background:#f4f2ee}
+.admin-card{max-width:900px;margin:auto;background:#fff;padding:28px;border:1px solid var(--border);box-shadow:0 8px 30px #0000000b}
+.admin-card h2{font-family:Georgia,serif;font-weight:normal;font-size:30px;margin-bottom:8px}
+.admin-card p{color:var(--gray);font-size:13px;margin-bottom:18px}
+.admin-form{max-width:420px}
+.admin-form label{display:block;font-size:12px;font-weight:bold;margin:13px 0 5px}
+.admin-form input{width:100%;padding:12px;border:1px solid var(--border)}
+.admin-form button,.admin-toolbar button,.appointment-card button{padding:10px 14px;border:1px solid var(--gold);background:var(--gold);color:#211f1a;font-size:11px;font-weight:bold}
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.admin-toolbar button.secondary,.appointment-card button.secondary{background:transparent}
+.admin-message{font-size:13px;margin-top:12px;color:#8a6b32}
+.appointment-card{border:1px solid var(--border);padding:16px;margin:12px 0;background:#fff}
+.appointment-card h3{font-family:Georgia,serif;font-size:20px;font-weight:normal}
+.appointment-card p{margin:5px 0;color:#555}
+.appointment-status{display:inline-block;padding:4px 9px;background:#f3eddf;color:#765d2b;font-size:11px;margin:8px 0}
+.appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.admin-hidden{display:none!important}
+@media(max-width:600px){.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}}
+
 </style>
 </head>
 
@@ -800,6 +823,33 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
 </section>
 
 </main>
+
+
+<div class="admin-access">
+  <button type="button" id="openAdmin">ACESSO ADMINISTRATIVO</button>
+</div>
+<section class="admin-panel" id="adminPanel">
+  <div class="container admin-card">
+    <div class="kicker">Área restrita</div>
+    <h2>Painel de agendamentos</h2>
+    <p>Entre com seu e-mail e senha cadastrados no Supabase.</p>
+    <form class="admin-form" id="adminLoginForm">
+      <label for="adminEmail">E-mail</label>
+      <input id="adminEmail" type="email" autocomplete="username" required>
+      <label for="adminPassword">Senha</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" required>
+      <button type="submit" style="width:100%;margin-top:18px">ENTRAR NO PAINEL</button>
+    </form>
+    <div id="adminMessage" class="admin-message" role="status"></div>
+    <div id="adminDashboard" class="admin-hidden">
+      <div class="admin-toolbar">
+        <button type="button" id="refreshAppointments">ATUALIZAR LISTA</button>
+        <button type="button" class="secondary" id="adminLogout">SAIR</button>
+      </div>
+      <div id="appointmentsList"></div>
+    </div>
+  </div>
+</section>
 
 <footer>
   <strong>GISELE ALMEIDA</strong>
@@ -1233,6 +1283,147 @@ document.getElementById("editBooking").addEventListener("click",function(){
   document.getElementById("bookingPreview").style.display="none";
   document.getElementById("name").focus();
 });
+
+
+// PAINEL ADMINISTRATIVO SUPABASE
+const adminPanel = document.getElementById("adminPanel");
+const adminMessage = document.getElementById("adminMessage");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminDashboard = document.getElementById("adminDashboard");
+const appointmentsList = document.getElementById("appointmentsList");
+let adminSession = null;
+
+function showAdminPanel(){
+  adminPanel.style.display = "block";
+  adminPanel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("openAdmin").addEventListener("click",showAdminPanel);
+
+function adminHeaders(token){
+  return {
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    "Authorization": "Bearer " + token,
+    "Content-Type": "application/json"
+  };
+}
+async function verifyAdmin(token){
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/is_admin", {
+    method:"POST",
+    headers:adminHeaders(token),
+    body:"{}"
+  });
+  if(!response.ok) throw new Error("Não foi possível validar o acesso administrativo.");
+  const result = await response.json();
+  if(result !== true) throw new Error("Este usuário não está autorizado como administrador.");
+}
+function setAdminLoggedIn(){
+  adminLoginForm.classList.add("admin-hidden");
+  adminDashboard.classList.remove("admin-hidden");
+}
+function setAdminLoggedOut(){
+  adminLoginForm.classList.remove("admin-hidden");
+  adminDashboard.classList.add("admin-hidden");
+  appointmentsList.innerHTML="";
+  adminSession=null;
+  try{localStorage.removeItem("giseleStudioAdminSession");}catch(e){}
+}
+async function loadAppointments(){
+  if(!adminSession) return;
+  adminMessage.textContent="Carregando agendamentos...";
+  const url=SUPABASE_URL+"/rest/v1/appointments?select=*&order=appointment_date.asc,appointment_time.asc";
+  const response=await fetch(url,{headers:adminHeaders(adminSession.access_token)});
+  if(!response.ok) throw new Error("Não consegui carregar os agendamentos.");
+  const rows=await response.json();
+  appointmentsList.innerHTML="";
+  if(rows.length===0){
+    appointmentsList.innerHTML="<p>Nenhuma solicitação recebida até agora.</p>";
+  }else{
+    rows.forEach(item=>{
+      const card=document.createElement("article");
+      card.className="appointment-card";
+      const title=document.createElement("h3");
+      title.textContent=item.customer_name+" — "+item.service;
+      const detail=document.createElement("p");
+      const dateParts=String(item.appointment_date).split("-");
+      detail.textContent="Data: "+dateParts[2]+"/"+dateParts[1]+"/"+dateParts[0]+" às "+item.appointment_time;
+      const extra=document.createElement("p");
+      extra.textContent=(item.maintenance_technique ? "Técnica: "+item.maintenance_technique+" • " : "")+
+        (item.maintenance_period ? item.maintenance_period+" • " : "")+
+        (item.price!==null ? "Valor: "+money(Number(item.price))+" • Sinal: "+money(Number(item.deposit||0)) : "Valor a avaliar")+
+        (item.notes ? " • Observações: "+item.notes : "");
+      const status=document.createElement("div");
+      status.className="appointment-status";
+      status.textContent="Status: "+({pending:"Pendente",confirmed:"Confirmado",completed:"Concluído",cancelled:"Cancelado"}[item.status]||item.status);
+      const actions=document.createElement("div");
+      actions.className="appointment-actions";
+      [["confirmed","CONFIRMAR"],["completed","CONCLUIR"],["cancelled","CANCELAR"],["pending","MARCAR PENDENTE"]].forEach(([value,label])=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.textContent=label;
+        if(value==="pending"||value==="cancelled") button.className="secondary";
+        button.addEventListener("click",()=>updateAppointmentStatus(item.id,value));
+        actions.appendChild(button);
+      });
+      card.append(title,detail,extra,status,actions);
+      appointmentsList.appendChild(card);
+    });
+  }
+  adminMessage.textContent=rows.length+" solicitação(ões) encontrada(s).";
+}
+async function updateAppointmentStatus(id,status){
+  try{
+    const response=await fetch(SUPABASE_URL+"/rest/v1/appointments?id=eq."+encodeURIComponent(id),{
+      method:"PATCH",
+      headers:{...adminHeaders(adminSession.access_token),"Prefer":"return=minimal"},
+      body:JSON.stringify({status})
+    });
+    if(!response.ok) throw new Error("Não foi possível atualizar o status.");
+    await loadAppointments();
+  }catch(error){adminMessage.textContent=error.message;}
+}
+adminLoginForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const submit=adminLoginForm.querySelector('button[type="submit"]');
+  submit.disabled=true;
+  adminMessage.textContent="Verificando acesso...";
+  try{
+    const response=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
+      method:"POST",
+      headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        email:document.getElementById("adminEmail").value.trim(),
+        password:document.getElementById("adminPassword").value
+      })
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.msg||data.message||"E-mail ou senha inválidos.");
+    await verifyAdmin(data.access_token);
+    adminSession=data;
+    try{localStorage.setItem("giseleStudioAdminSession",JSON.stringify(data));}catch(e){}
+    setAdminLoggedIn();
+    await loadAppointments();
+  }catch(error){
+    adminMessage.textContent=error.message;
+  }finally{submit.disabled=false;}
+});
+document.getElementById("refreshAppointments").addEventListener("click",()=>{
+  loadAppointments().catch(error=>adminMessage.textContent=error.message);
+});
+document.getElementById("adminLogout").addEventListener("click",setAdminLoggedOut);
+try{
+  const saved=localStorage.getItem("giseleStudioAdminSession");
+  if(saved){
+    const session=JSON.parse(saved);
+    if(session.access_token && session.expires_at && session.expires_at*1000>Date.now()){
+      verifyAdmin(session.access_token).then(()=>{
+        adminSession=session;
+        setAdminLoggedIn();
+        loadAppointments().catch(error=>adminMessage.textContent=error.message);
+      }).catch(()=>setAdminLoggedOut());
+    }else{localStorage.removeItem("giseleStudioAdminSession");}
+  }
+}catch(e){}
+
 
 updatePriceSummary();
 updateQuiz();
