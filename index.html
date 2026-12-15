@@ -417,6 +417,10 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .admin-form label{display:block;font-size:12px;font-weight:bold;margin:13px 0 5px}
 .admin-form input{width:100%;padding:12px;border:1px solid var(--border)}
 .admin-form button,.admin-toolbar button,.appointment-card button{padding:10px 14px;border:1px solid var(--gold);background:var(--gold);color:#211f1a;font-size:11px;font-weight:bold}
+.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
+.admin-filters label{display:block;font-size:11px;font-weight:bold;margin-bottom:5px}
+.admin-filters input,.admin-filters select{width:100%;min-height:39px;padding:8px;border:1px solid var(--border);background:#fff}
+.admin-filters button{padding:10px 14px;border:1px solid var(--gold);background:transparent;color:#211f1a;font-size:10px;font-weight:bold;min-height:39px}
 .admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .admin-toolbar button.secondary,.appointment-card button.secondary{background:transparent}
 .admin-message{font-size:13px;margin-top:12px;color:#8a6b32}
@@ -426,7 +430,7 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .appointment-status{display:inline-block;padding:4px 9px;background:#f3eddf;color:#765d2b;font-size:11px;margin:8px 0}
 .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .admin-hidden{display:none!important}
-@media(max-width:600px){.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}}
+@media(max-width:600px){.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}.admin-filters{grid-template-columns:1fr}.admin-filters button{width:100%}}
 
 </style>
 </head>
@@ -842,6 +846,23 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
     </form>
     <div id="adminMessage" class="admin-message" role="status"></div>
     <div id="adminDashboard" class="admin-hidden">
+      <div class="admin-filters">
+        <div>
+          <label for="filterDate">Filtrar por data</label>
+          <input type="date" id="filterDate">
+        </div>
+        <div>
+          <label for="filterStatus">Filtrar por status</label>
+          <select id="filterStatus">
+            <option value="">Todos os status</option>
+            <option value="pending">Pendente</option>
+            <option value="confirmed">Confirmado</option>
+            <option value="completed">Concluído</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
+        </div>
+        <button type="button" class="secondary" id="clearFilters">LIMPAR FILTROS</button>
+      </div>
       <div class="admin-toolbar">
         <button type="button" id="refreshAppointments">ATUALIZAR LISTA</button>
         <button type="button" class="secondary" id="adminLogout">SAIR</button>
@@ -1291,6 +1312,9 @@ const adminMessage = document.getElementById("adminMessage");
 const adminLoginForm = document.getElementById("adminLoginForm");
 const adminDashboard = document.getElementById("adminDashboard");
 const appointmentsList = document.getElementById("appointmentsList");
+const filterDate = document.getElementById("filterDate");
+const filterStatus = document.getElementById("filterStatus");
+let allAppointments = [];
 let adminSession = null;
 
 function showAdminPanel(){
@@ -1327,16 +1351,16 @@ function setAdminLoggedOut(){
   adminSession=null;
   try{localStorage.removeItem("giseleStudioAdminSession");}catch(e){}
 }
-async function loadAppointments(){
-  if(!adminSession) return;
-  adminMessage.textContent="Carregando agendamentos...";
-  const url=SUPABASE_URL+"/rest/v1/appointments?select=*&order=appointment_date.asc,appointment_time.asc";
-  const response=await fetch(url,{headers:adminHeaders(adminSession.access_token)});
-  if(!response.ok) throw new Error("Não consegui carregar os agendamentos.");
-  const rows=await response.json();
-  appointmentsList.innerHTML="";
+function renderAppointments(){
+  const selectedDate = filterDate.value;
+  const selectedStatus = filterStatus.value;
+  const rows = allAppointments.filter(item =>
+    (!selectedDate || item.appointment_date === selectedDate) &&
+    (!selectedStatus || item.status === selectedStatus)
+  );
+  appointmentsList.innerHTML = "";
   if(rows.length===0){
-    appointmentsList.innerHTML="<p>Nenhuma solicitação recebida até agora.</p>";
+    appointmentsList.innerHTML="<p>Nenhuma solicitação corresponde aos filtros escolhidos.</p>";
   }else{
     rows.forEach(item=>{
       const card=document.createElement("article");
@@ -1368,7 +1392,16 @@ async function loadAppointments(){
       appointmentsList.appendChild(card);
     });
   }
-  adminMessage.textContent=rows.length+" solicitação(ões) encontrada(s).";
+  adminMessage.textContent=rows.length+" de "+allAppointments.length+" solicitação(ões) encontrada(s).";
+}
+async function loadAppointments(){
+  if(!adminSession) return;
+  adminMessage.textContent="Carregando agendamentos...";
+  const url=SUPABASE_URL+"/rest/v1/appointments?select=*&order=appointment_date.asc,appointment_time.asc";
+  const response=await fetch(url,{headers:adminHeaders(adminSession.access_token)});
+  if(!response.ok) throw new Error("Não consegui carregar os agendamentos.");
+  allAppointments=await response.json();
+  renderAppointments();
 }
 async function updateAppointmentStatus(id,status){
   try{
@@ -1408,6 +1441,13 @@ adminLoginForm.addEventListener("submit",async event=>{
 });
 document.getElementById("refreshAppointments").addEventListener("click",()=>{
   loadAppointments().catch(error=>adminMessage.textContent=error.message);
+});
+filterDate.addEventListener("change",renderAppointments);
+filterStatus.addEventListener("change",renderAppointments);
+document.getElementById("clearFilters").addEventListener("click",()=>{
+  filterDate.value="";
+  filterStatus.value="";
+  renderAppointments();
 });
 document.getElementById("adminLogout").addEventListener("click",setAdminLoggedOut);
 try{
