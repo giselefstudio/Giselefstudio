@@ -417,7 +417,21 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .admin-form label{display:block;font-size:12px;font-weight:bold;margin:13px 0 5px}
 .admin-form input{width:100%;padding:12px;border:1px solid var(--border)}
 .admin-form button,.admin-toolbar button,.appointment-card button{padding:10px 14px;border:1px solid var(--gold);background:var(--gold);color:#211f1a;font-size:11px;font-weight:bold}
-.admin-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}.admin-stat{background:#f8f6f1;border:1px solid var(--border);padding:14px;text-align:center}.admin-stat strong{display:block;font-family:Georgia,serif;font-size:28px;font-weight:normal;color:#98783c}.admin-stat span{display:block;font-size:10px;letter-spacing:.5px;color:var(--gray);text-transform:uppercase}.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
+.admin-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+.admin-calendar{margin:22px 0;padding:18px;background:#f8f6f1;border:1px solid var(--border)}
+.admin-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.admin-calendar-head h3{font-family:Georgia,serif;font-weight:normal;font-size:21px;text-transform:capitalize}
+.admin-calendar-head button{border:1px solid var(--gold);background:#fff;padding:7px 12px;color:var(--black)}
+.admin-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.admin-calendar-weekday{text-align:center;font-size:10px;font-weight:bold;color:var(--gray);padding:5px 0}
+.admin-calendar-day{min-height:58px;border:1px solid var(--border);background:#fff;color:var(--black);padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
+.admin-calendar-day:disabled{opacity:.35}
+.admin-calendar-day.selected{border:2px solid var(--gold);background:#f3eddf}
+.admin-calendar-day.has-bookings{background:#f7f1e3}
+.admin-calendar-day strong{font-size:13px;font-weight:normal}
+.admin-calendar-day small{font-size:9px;color:#8a6b32}
+.admin-calendar-hint{font-size:11px;color:var(--gray);margin:12px 0 0!important}
+.admin-stat{background:#f8f6f1;border:1px solid var(--border);padding:14px;text-align:center}.admin-stat strong{display:block;font-family:Georgia,serif;font-size:28px;font-weight:normal;color:#98783c}.admin-stat span{display:block;font-size:10px;letter-spacing:.5px;color:var(--gray);text-transform:uppercase}.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
 .admin-filters label{display:block;font-size:11px;font-weight:bold;margin-bottom:5px}
 .admin-filters input,.admin-filters select{width:100%;min-height:39px;padding:8px;border:1px solid var(--border);background:#fff}
 .admin-filters button{padding:10px 14px;border:1px solid var(--gold);background:transparent;color:#211f1a;font-size:10px;font-weight:bold;min-height:39px}
@@ -430,7 +444,7 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .appointment-status{display:inline-block;padding:4px 9px;background:#f3eddf;color:#765d2b;font-size:11px;margin:8px 0}
 .appointment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .admin-hidden{display:none!important}
-@media(max-width:600px){.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}.admin-summary{grid-template-columns:repeat(2,1fr)}.admin-stat:first-child{grid-column:span 2}.admin-filters{grid-template-columns:1fr}.admin-filters button{width:100%}}
+@media(max-width:600px){.admin-calendar{padding:12px 8px}.admin-calendar-day{min-height:48px}.admin-calendar-day small{font-size:8px}.admin-card{padding:20px 15px}.admin-card h2{font-size:25px}.admin-summary{grid-template-columns:repeat(2,1fr)}.admin-stat:first-child{grid-column:span 2}.admin-filters{grid-template-columns:1fr}.admin-filters button{width:100%}}
 
 </style>
 </head>
@@ -852,6 +866,15 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
         <div class="admin-stat"><strong id="countConfirmed">0</strong><span>Confirmados</span></div>
         <div class="admin-stat"><strong id="countCompleted">0</strong><span>Concluídos</span></div>
         <div class="admin-stat"><strong id="countCancelled">0</strong><span>Cancelados</span></div>
+      </div>
+      <div class="admin-calendar" aria-label="Calendário de agendamentos">
+        <div class="admin-calendar-head">
+          <button type="button" id="calendarPrev" aria-label="Mês anterior">‹</button>
+          <h3 id="calendarMonth"></h3>
+          <button type="button" id="calendarNext" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="admin-calendar-grid" id="calendarGrid"></div>
+        <p class="admin-calendar-hint">Toque em um dia para ver os agendamentos daquela data.</p>
       </div>
       <div class="admin-filters">
         <div>
@@ -1366,6 +1389,53 @@ function renderAdminSummary(){
   document.getElementById("countCompleted").textContent = count("completed");
   document.getElementById("countCancelled").textContent = count("cancelled");
 }
+let calendarMonth = new Date();
+calendarMonth.setDate(1);
+function renderAdminCalendar(){
+  const monthTitle=document.getElementById("calendarMonth");
+  const grid=document.getElementById("calendarGrid");
+  if(!monthTitle || !grid) return;
+  monthTitle.textContent=calendarMonth.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  grid.innerHTML="";
+  ["D","S","T","Q","Q","S","S"].forEach(day=>{
+    const label=document.createElement("div");
+    label.className="admin-calendar-weekday";
+    label.textContent=day;
+    grid.appendChild(label);
+  });
+  const year=calendarMonth.getFullYear();
+  const month=calendarMonth.getMonth();
+  const firstWeekday=new Date(year,month,1).getDay();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const selectedDate=filterDate.value;
+  for(let blank=0;blank<firstWeekday;blank++){
+    const empty=document.createElement("div");
+    grid.appendChild(empty);
+  }
+  for(let day=1;day<=daysInMonth;day++){
+    const dateKey=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    const count=allAppointments.filter(item=>item.appointment_date===dateKey).length;
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="admin-calendar-day"+(count?" has-bookings":"")+(selectedDate===dateKey?" selected":"");
+    button.innerHTML="<strong>"+day+"</strong>"+(count?"<small>"+count+(count===1?" horário":" horários")+"</small>":"");
+    button.setAttribute("aria-label",day+" de "+monthTitle.textContent+(count?", "+count+" agendamentos":""));
+    button.addEventListener("click",()=>{
+      filterDate.value=dateKey;
+      renderAdminCalendar();
+      renderAppointments();
+    });
+    grid.appendChild(button);
+  }
+}
+document.getElementById("calendarPrev").addEventListener("click",()=>{
+  calendarMonth.setMonth(calendarMonth.getMonth()-1);
+  renderAdminCalendar();
+});
+document.getElementById("calendarNext").addEventListener("click",()=>{
+  calendarMonth.setMonth(calendarMonth.getMonth()+1);
+  renderAdminCalendar();
+});
 function renderAppointments(){
   const selectedDate = filterDate.value;
   const selectedStatus = filterStatus.value;
@@ -1417,6 +1487,7 @@ async function loadAppointments(){
   if(!response.ok) throw new Error("Não consegui carregar os agendamentos.");
   allAppointments=await response.json();
   renderAdminSummary();
+  renderAdminCalendar();
   renderAppointments();
 }
 async function updateAppointmentStatus(id,status){
@@ -1458,7 +1529,10 @@ adminLoginForm.addEventListener("submit",async event=>{
 document.getElementById("refreshAppointments").addEventListener("click",()=>{
   loadAppointments().catch(error=>adminMessage.textContent=error.message);
 });
-filterDate.addEventListener("change",renderAppointments);
+filterDate.addEventListener("change",()=>{
+  renderAdminCalendar();
+  renderAppointments();
+});
 filterStatus.addEventListener("change",renderAppointments);
 document.getElementById("clearFilters").addEventListener("click",()=>{
   filterDate.value="";
