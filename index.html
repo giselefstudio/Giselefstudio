@@ -1537,6 +1537,7 @@ filterStatus.addEventListener("change",renderAppointments);
 document.getElementById("clearFilters").addEventListener("click",()=>{
   filterDate.value="";
   filterStatus.value="";
+  renderAdminCalendar();
   renderAppointments();
 });
 document.getElementById("adminLogout").addEventListener("click",setAdminLoggedOut);
