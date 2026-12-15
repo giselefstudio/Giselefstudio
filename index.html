@@ -433,7 +433,10 @@ footer strong{color:var(--gold2);font-family:Georgia,serif;font-size:19px}
 .admin-calendar-day strong{font-size:13px;font-weight:normal}
 .admin-calendar-day small{font-size:9px;color:#8a6b32}
 .admin-calendar-hint{font-size:11px;color:var(--gray);margin:12px 0 0!important}
-.admin-stat{background:#f8f6f1;border:1px solid var(--border);padding:14px;text-align:center}.admin-stat strong{display:block;font-family:Georgia,serif;font-size:28px;font-weight:normal;color:#98783c}.admin-stat span{display:block;font-size:10px;letter-spacing:.5px;color:var(--gray);text-transform:uppercase}.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
+.admin-stat{background:#f8f6f1;border:1px solid var(--border);padding:14px;text-align:center}
+.payment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.payment-actions button{font-size:10px}
+.payment-actions button:disabled{opacity:.65;background:#e9e3d6;border-color:#d6c8a9;color:#66552f}.admin-stat strong{display:block;font-family:Georgia,serif;font-size:28px;font-weight:normal;color:#98783c}.admin-stat span{display:block;font-size:10px;letter-spacing:.5px;color:var(--gray);text-transform:uppercase}.admin-filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin:20px 0 10px;padding:16px;background:#f8f6f1;border:1px solid var(--border)}
 .admin-filters label{display:block;font-size:11px;font-weight:bold;margin-bottom:5px}
 .admin-filters input,.admin-filters select{width:100%;min-height:39px;padding:8px;border:1px solid var(--border);background:#fff}
 .admin-filters button{padding:10px 14px;border:1px solid var(--gold);background:transparent;color:#211f1a;font-size:10px;font-weight:bold;min-height:39px}
@@ -868,6 +871,10 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
         <div class="admin-stat"><strong id="countConfirmed">0</strong><span>Confirmados</span></div>
         <div class="admin-stat"><strong id="countCompleted">0</strong><span>Concluídos</span></div>
         <div class="admin-stat"><strong id="countCancelled">0</strong><span>Cancelados</span></div>
+        <div class="admin-stat"><strong id="sumDeposits">R$ 0,00</strong><span>Sinais recebidos</span></div>
+        <div class="admin-stat"><strong id="sumRemaining">R$ 0,00</strong><span>Restantes recebidos</span></div>
+        <div class="admin-stat"><strong id="sumReceived">R$ 0,00</strong><span>Total recebido</span></div>
+        <div class="admin-stat"><strong id="sumExpected">R$ 0,00</strong><span>Previsto confirmados</span></div>
       </div>
       <div class="admin-calendar" aria-label="Calendário de agendamentos">
         <div class="admin-calendar-head">
@@ -1390,6 +1397,14 @@ function renderAdminSummary(){
   document.getElementById("countConfirmed").textContent = count("confirmed");
   document.getElementById("countCompleted").textContent = count("completed");
   document.getElementById("countCancelled").textContent = count("cancelled");
+  const validPrice=item=>item.price!==null && item.price!==undefined && Number.isFinite(Number(item.price)) ? Number(item.price) : 0;
+  const deposits=allAppointments.filter(item=>item.deposit_received===true).reduce((sum,item)=>sum+Number(item.deposit||validPrice(item)*0.5),0);
+  const remaining=allAppointments.filter(item=>item.remaining_received===true).reduce((sum,item)=>sum+Math.max(0,validPrice(item)-Number(item.deposit||validPrice(item)*0.5)),0);
+  const expected=allAppointments.filter(item=>item.status==="confirmed").reduce((sum,item)=>sum+validPrice(item),0);
+  document.getElementById("sumDeposits").textContent=money(deposits);
+  document.getElementById("sumRemaining").textContent=money(remaining);
+  document.getElementById("sumReceived").textContent=money(deposits+remaining);
+  document.getElementById("sumExpected").textContent=money(expected);
 }
 let calendarMonth = new Date();
 calendarMonth.setDate(1);
@@ -1503,7 +1518,24 @@ function renderAppointments(){
         button.addEventListener("click",()=>updateAppointmentStatus(item.id,value));
         actions.appendChild(button);
       });
-      card.append(title,detail,extra,status,actions);
+      const paymentInfo=document.createElement("p");
+      const depositValue=Number(item.deposit|| (item.price!==null ? Number(item.price)*0.5 : 0));
+      const remainingValue=item.price!==null ? Math.max(0,Number(item.price)-depositValue) : 0;
+      paymentInfo.textContent="Sinal: "+(item.deposit_received?"RECEBIDO":"PENDENTE")+" ("+money(depositValue)+") • Restante: "+(item.remaining_received?"RECEBIDO":"PENDENTE")+" ("+(item.price!==null?money(remainingValue):"a avaliar")+")";
+      const paymentActions=document.createElement("div");
+      paymentActions.className="payment-actions";
+      const depositButton=document.createElement("button");
+      depositButton.type="button";
+      depositButton.textContent=item.deposit_received?"SINAL RECEBIDO ✓":"MARCAR SINAL RECEBIDO";
+      depositButton.disabled=item.deposit_received===true || item.price===null;
+      depositButton.addEventListener("click",()=>updateAppointmentPayment(item.id,"deposit_received"));
+      const remainingButton=document.createElement("button");
+      remainingButton.type="button";
+      remainingButton.textContent=item.remaining_received?"RESTANTE RECEBIDO ✓":"MARCAR RESTANTE RECEBIDO";
+      remainingButton.disabled=item.remaining_received===true || item.price===null;
+      remainingButton.addEventListener("click",()=>updateAppointmentPayment(item.id,"remaining_received"));
+      paymentActions.append(depositButton,remainingButton);
+      card.append(title,detail,extra,status,actions,paymentInfo,paymentActions);
       appointmentsList.appendChild(card);
     });
   }
@@ -1519,6 +1551,19 @@ async function loadAppointments(){
   renderAdminSummary();
   renderAdminCalendar();
   renderAppointments();
+}
+async function updateAppointmentPayment(id,field){
+  if(!["deposit_received","remaining_received"].includes(field)) return;
+  try{
+    adminMessage.textContent="Salvando pagamento...";
+    const response=await fetch(SUPABASE_URL+"/rest/v1/appointments?id=eq."+encodeURIComponent(id),{
+      method:"PATCH",
+      headers:{...adminHeaders(adminSession.access_token),"Prefer":"return=minimal"},
+      body:JSON.stringify({[field]:true})
+    });
+    if(!response.ok) throw new Error("Não foi possível atualizar o pagamento.");
+    await loadAppointments();
+  }catch(error){adminMessage.textContent=error.message;}
 }
 async function updateAppointmentStatus(id,status){
   try{
