@@ -284,40 +284,24 @@ header{
   color:#98783c;
   font-weight:bold;
 }
-.quiz{
-  max-width:700px;
-  margin:auto;
-  background:white;
-  border:1px solid var(--border);
-  padding:32px;
-  box-shadow:0 10px 35px #00000008;
-}
-.progress{height:4px;background:#e6e1d7;margin-bottom:24px}
-.progress span{display:block;height:100%;width:33%;background:var(--gold);transition:.3s}
+.quiz{max-width:700px;margin:auto;background:#fff;border:1px solid #ded8ca;border-radius:18px;padding:30px;box-shadow:0 14px 38px #00000012}
+.quiz-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#887044;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.quiz-count{padding:7px 11px;border:1px solid #e5ddcc;border-radius:30px;background:#faf8f3;white-space:nowrap}
+.progress{height:6px;background:#eeeae1;margin-bottom:28px;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;width:33%;background:linear-gradient(90deg,#a88748,#d6bd82);transition:.3s;border-radius:20px}
 .quiz-step{display:none}
-.quiz-step.active{display:block}
-.quiz h3{font-family:Georgia,serif;font-size:25px;font-weight:normal;margin-bottom:20px}
-.quiz-option{
-  display:block;
-  border:1px solid var(--border);
-  padding:13px 15px;
-  margin:9px 0;
-  cursor:pointer;
-  transition:.2s;
-}
-.quiz-option:hover,.quiz-option.selected{
-  border-color:var(--gold);
-  background:#f8f4e9;
-}
-.quiz-option input{margin-right:9px;accent-color:#a08345}
-.quiz-buttons{display:flex;justify-content:space-between;margin-top:23px;gap:10px}
-.quiz-result{
-  display:none;
-  padding:22px;
-  margin-top:20px;
-  background:#f5f0e4;
-  border-left:3px solid var(--gold);
-}
+.quiz-step.active{display:block;animation:quizFade .25s ease}
+@keyframes quizFade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.quiz h3{font-family:Georgia,serif;font-size:25px;font-weight:normal;line-height:1.3;margin-bottom:8px;color:#242424}
+.quiz-hint{font-size:13px;color:#777;margin-bottom:20px}
+.quiz-option{display:flex;align-items:center;gap:11px;border:1px solid #e4dfd4;border-radius:12px;padding:15px 16px;margin:10px 0;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;color:#393939;font-size:14px}
+.quiz-option:hover,.quiz-option:has(input:checked){border-color:#b59657;background:#faf7ef}
+.quiz-option:has(input:checked){box-shadow:inset 0 0 0 1px #b59657}
+.quiz-option input{margin:0;accent-color:#a08345;width:17px;height:17px;flex:0 0 17px}
+.quiz-buttons{display:flex;justify-content:space-between;margin-top:24px;gap:10px}
+.quiz-buttons .btn{border-radius:10px}
+.quiz-result{display:none;padding:24px;margin-top:20px;background:#f8f4ea;border:1px solid #e8ddc5;border-left:4px solid var(--gold);border-radius:12px}
+@media(max-width:480px){.quiz{padding:22px 16px}.quiz h3{font-size:22px}.quiz-option{padding:14px 12px}}
 .gallery-grid{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -692,10 +676,12 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
     </div>
 
     <div class="quiz">
+      <div class="quiz-topline"><span>Seu estilo, suas escolhas</span><span class="quiz-count" id="quizCount">Pergunta 1 de 3</span></div>
       <div class="progress"><span id="progressBar"></span></div>
 
       <div class="quiz-step active" data-step="1">
-        <h3>01. Como você prefere seu olhar?</h3>
+        <h3>Como você prefere seu olhar?</h3>
+        <p class="quiz-hint">Escolha a opção que mais combina com você.</p>
         <label class="quiz-option"><input type="radio" name="q1" value="natural"> Natural e delicado</label>
         <label class="quiz-option"><input type="radio" name="q1" value="volume"> Mais preenchido e volumoso</label>
         <label class="quiz-option"><input type="radio" name="q1" value="alongado"> Alongado e marcante</label>
@@ -703,14 +689,16 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
       </div>
 
       <div class="quiz-step" data-step="2">
-        <h3>02. Qual resultado você mais gosta?</h3>
+        <h3>Qual resultado você mais gosta?</h3>
+        <p class="quiz-hint">Pense no efeito que gostaria de ver no espelho.</p>
         <label class="quiz-option"><input type="radio" name="q2" value="leve"> Leveza no dia a dia</label>
         <label class="quiz-option"><input type="radio" name="q2" value="destaque"> Olhar em destaque</label>
         <label class="quiz-option"><input type="radio" name="q2" value="fox"> Efeito puxadinho</label>
       </div>
 
       <div class="quiz-step" data-step="3">
-        <h3>03. Como você se sente mais bonita?</h3>
+        <h3>Como você se sente mais bonita?</h3>
+        <p class="quiz-hint">Não existe resposta certa — escolha o seu estilo.</p>
         <label class="quiz-option"><input type="radio" name="q3" value="discreta"> Com uma produção discreta</label>
         <label class="quiz-option"><input type="radio" name="q3" value="marcante"> Com um visual marcante</label>
         <label class="quiz-option"><input type="radio" name="q3" value="ousada"> Gosto de ousar no olhar</label>
@@ -1079,6 +1067,7 @@ function updateQuiz(){
     step.classList.toggle("active",Number(step.dataset.step)===currentStep);
   });
   document.getElementById("progressBar").style.width=(currentStep/totalSteps*100)+"%";
+  document.getElementById("quizCount").textContent="Pergunta "+currentStep+" de "+totalSteps;
   document.getElementById("previous").style.display=currentStep===1?"none":"inline-block";
   document.getElementById("next").textContent=currentStep===3?"VER MEU RESULTADO":"PRÓXIMA PERGUNTA";
 }
