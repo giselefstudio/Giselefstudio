@@ -737,8 +737,11 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
       <label for="date">Data desejada</label>
       <input id="date" type="date" required>
 
-      <label for="time">Horário desejado</label>
-      <input id="time" type="time" required>
+      <label for="time">Horário disponível</label>
+      <select id="time" required disabled>
+        <option value="">Escolha primeiro o procedimento e a data</option>
+      </select>
+      <p id="availabilityNote" class="deposit-note">Os horários aparecem conforme o procedimento escolhido e a disponibilidade da agenda.</p>
 
       <label for="message">Observações</label>
       <textarea id="message" rows="3" placeholder="Conte um pouquinho do que você procura..."></textarea>
@@ -903,21 +906,120 @@ function toggleFaq(button){
   button.parentElement.classList.toggle("open");
 }
 
-// AGENDAMENTO
+// AGENDAMENTO E DISPONIBILIDADE
 const dateField=document.getElementById("date");
+const serviceField=document.getElementById("service");
+const timeField=document.getElementById("time");
+const availabilityNote=document.getElementById("availabilityNote");
 const today=new Date();
 const todayLocal=new Date(today.getTime()-today.getTimezoneOffset()*60000)
   .toISOString().split("T")[0];
 dateField.min=todayLocal;
 
+// Dias sem atendimento em dezembro/2026 e início de janeiro/2027.
+const closedDates=new Set([
+  "2026-12-19","2026-12-20","2026-12-25","2026-12-30","2026-12-31",
+  "2027-01-01","2027-01-02","2027-01-03"
+]);
+
+// Horários já reservados. Os intervalos consideram a duração de cada serviço.
+const bookedAppointments={
+  "2026-12-17":[{start:"10:00",duration:3.5}],
+  "2026-12-18":[{start:"10:00",duration:1}],
+  "2026-12-21":[
+    {start:"10:00",duration:3.5},
+    {start:"14:00",duration:3.5},
+    {start:"19:00",duration:1},
+    {start:"20:00",duration:4.5}
+  ],
+  "2026-12-22":[{start:"17:00",duration:3.5}],
+  "2026-12-24":[{start:"09:00",duration:1}]
+};
+
+function timeToMinutes(value){
+  const parts=value.split(":").map(Number);
+  return parts[0]*60+parts[1];
+}
+
+function isLashExtension(service){
+  return ["Volume Brasileiro","Volume Egípcio","Volume Glamour","Efeito Fox","Manutenção de cílios"].includes(service);
+}
+
+function updateAvailableTimes(){
+  const date=dateField.value;
+  const service=serviceField.value;
+  timeField.innerHTML="";
+  timeField.disabled=true;
+
+  if(!date || !service){
+    timeField.innerHTML='<option value="">Escolha primeiro o procedimento e a data</option>';
+    availabilityNote.textContent="Os horários aparecem conforme o procedimento escolhido e a disponibilidade da agenda.";
+    return;
+  }
+
+  if(date<todayLocal){
+    timeField.innerHTML='<option value="">Escolha uma data futura</option>';
+    availabilityNote.textContent="Não é possível solicitar horários em datas passadas.";
+    return;
+  }
+
+  if(closedDates.has(date)){
+    timeField.innerHTML='<option value="">Dia sem atendimento</option>';
+    availabilityNote.textContent="Não haverá atendimento nesta data. Escolha outro dia, por favor.";
+    return;
+  }
+
+  const [year,month,day]=date.split("-").map(Number);
+  const weekday=new Date(year,month-1,day).getDay();
+  const isMondayOrTuesday=weekday===1 || weekday===2;
+  const isLash=isLashExtension(service);
+  const duration=isLash?210:60;
+  const firstHour=isMondayOrTuesday?10:9;
+  const lastStart=isLash?(isMondayOrTuesday?16:11):(isMondayOrTuesday?19:15);
+  const appointments=bookedAppointments[date]||[];
+  const options=[];
+
+  for(let hour=firstHour;hour<=lastStart;hour++){
+    const start=hour*60;
+    const end=start+duration;
+    const conflicts=appointments.some(appointment=>{
+      const bookedStart=timeToMinutes(appointment.start);
+      const bookedEnd=bookedStart+appointment.duration*60;
+      return start<bookedEnd && end>bookedStart;
+    });
+    if(!conflicts) options.push(String(hour).padStart(2,"0")+":00");
+  }
+
+  if(options.length===0){
+    timeField.innerHTML='<option value="">Não há horários disponíveis</option>';
+    availabilityNote.textContent="Não encontrei horários livres para esse procedimento nesta data. Tente outro dia ou fale comigo pelo WhatsApp.";
+    return;
+  }
+
+  timeField.innerHTML='<option value="">Selecione um horário</option>'+
+    options.map(option=>'<option value="'+option+'">'+option+'</option>').join("");
+  timeField.disabled=false;
+  availabilityNote.textContent=isLash
+    ?"Extensão/manutenção de cílios: reserve até 3h30. De quarta a domingo, início até 11h."
+    :"Procedimentos de sobrancelhas e demais serviços: reserve 1 hora. De quarta a domingo, último início às 15h.";
+}
+
+serviceField.addEventListener("change",updateAvailableTimes);
+dateField.addEventListener("change",updateAvailableTimes);
+
 document.getElementById("bookingForm").addEventListener("submit",function(event){
   event.preventDefault();
 
   const name=document.getElementById("name").value.trim();
-  const service=document.getElementById("service").value;
-  const date=document.getElementById("date").value;
-  const time=document.getElementById("time").value;
+  const service=serviceField.value;
+  const date=dateField.value;
+  const time=timeField.value;
   const message=document.getElementById("message").value.trim();
+
+  if(!time){
+    alert("Escolha um dos horários disponíveis antes de enviar.");
+    return;
+  }
 
   const [year,month,day]=date.split("-");
   const formattedDate=day+"/"+month+"/"+year;
