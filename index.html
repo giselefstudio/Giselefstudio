@@ -886,6 +886,22 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
           <div class="admin-stat"><strong id="monthExpected">R$ 0,00</strong><span>Previsto confirmado</span></div>
         </div>
       </section>
+      <section class="admin-calendar" aria-label="Relatório financeiro por período">
+        <h3>Relatório financeiro</h3>
+        <p>Escolha o período para consultar os recebimentos e valores em aberto.</p>
+        <div class="admin-filters">
+          <label>De <input type="date" id="reportStart"></label>
+          <label>Até <input type="date" id="reportEnd"></label>
+          <button type="button" id="generateReport">GERAR RELATÓRIO</button>
+        </div>
+        <div class="admin-summary" id="reportResults" aria-live="polite">
+          <div class="admin-stat"><strong id="reportDeposits">R$ 0,00</strong><span>Sinais recebidos</span></div>
+          <div class="admin-stat"><strong id="reportRemaining">R$ 0,00</strong><span>Restantes recebidos</span></div>
+          <div class="admin-stat"><strong id="reportTotal">R$ 0,00</strong><span>Total que entrou</span></div>
+          <div class="admin-stat"><strong id="reportOpen">R$ 0,00</strong><span>Falta receber</span></div>
+        </div>
+        <p id="reportMessage" class="admin-calendar-hint">Selecione as datas e toque em “Gerar relatório”.</p>
+      </section>
       <div class="admin-calendar" aria-label="Calendário de agendamentos">
         <div class="admin-calendar-head">
           <button type="button" id="calendarPrev" aria-label="Mês anterior">‹</button>
@@ -1434,6 +1450,29 @@ function renderMonthlyRevenue(){
   document.getElementById("monthReceived").textContent=money(deposits+remaining);
   document.getElementById("monthExpected").textContent=money(expected);
 }
+function generateFinancialReport(){
+  const start=document.getElementById("reportStart").value;
+  const end=document.getElementById("reportEnd").value;
+  const message=document.getElementById("reportMessage");
+  if(!start || !end){message.textContent="Escolha a data inicial e a data final.";return;}
+  if(start>end){message.textContent="A data inicial precisa ser anterior à data final.";return;}
+  const items=allAppointments.filter(item=>item.appointment_date>=start && item.appointment_date<=end && item.status!=="cancelled");
+  const validPrice=item=>item.price!==null && item.price!==undefined && Number.isFinite(Number(item.price)) ? Number(item.price) : 0;
+  const depositValue=item=>Number(item.deposit||validPrice(item)*0.5);
+  const remainingValue=item=>Math.max(0,validPrice(item)-depositValue(item));
+  const deposits=items.filter(item=>item.deposit_received===true).reduce((sum,item)=>sum+depositValue(item),0);
+  const remaining=items.filter(item=>item.remaining_received===true).reduce((sum,item)=>sum+remainingValue(item),0);
+  const open=items.filter(item=>item.status==="confirmed" || item.status==="completed").reduce((sum,item)=>{
+    const paid=(item.deposit_received?depositValue(item):0)+(item.remaining_received?remainingValue(item):0);
+    return sum+Math.max(0,validPrice(item)-paid);
+  },0);
+  document.getElementById("reportDeposits").textContent=money(deposits);
+  document.getElementById("reportRemaining").textContent=money(remaining);
+  document.getElementById("reportTotal").textContent=money(deposits+remaining);
+  document.getElementById("reportOpen").textContent=money(open);
+  message.textContent=items.length+" agendamento(s) no período selecionado. Cancelados não entram no relatório.";
+}
+document.getElementById("generateReport").addEventListener("click",generateFinancialReport);
 function isAdminDayFull(dateKey){
   if(typeof closedDates!=="undefined" && closedDates.has(dateKey)) return false;
   const active=allAppointments.filter(item=>item.appointment_date===dateKey && item.status!=="cancelled");
