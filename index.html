@@ -354,6 +354,12 @@ header{
 }
 .booking-form button{width:100%;margin-top:22px}
 .deposit-note{font-size:12px;color:#777;margin-top:16px}
+.booking-preview{display:none;margin-top:20px;padding:18px;border:1px solid var(--gold);background:#fffdf8;border-radius:8px}
+.booking-preview h3{font-family:Georgia,serif;font-weight:normal;margin:0 0 12px;color:var(--dark)}
+.booking-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Arial,sans-serif;color:var(--gray);margin:0}
+.booking-preview-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.booking-preview-actions button{flex:1;min-width:140px;margin:0}
+.booking-preview .edit-button{background:transparent;color:var(--dark);border:1px solid var(--gold)}
 .location{
   text-align:center;
   background:#e9e5dc;
@@ -771,6 +777,15 @@ Estou sempre buscando aprender, evoluir e aperfeiçoar minhas técnicas, porque 
         O agendamento será confirmado após meu retorno e o pagamento
         do sinal de 50%.
       </p>
+
+      <div id="bookingPreview" class="booking-preview" aria-live="polite">
+        <h3>Confira sua solicitação</h3>
+        <pre id="bookingPreviewText"></pre>
+        <div class="booking-preview-actions">
+          <button class="btn" type="button" id="confirmBooking">CONFIRMAR E ABRIR WHATSAPP</button>
+          <button class="edit-button" type="button" id="editBooking">EDITAR INFORMAÇÕES</button>
+        </div>
+      </div>
     </form>
   </div>
 </section>
@@ -1088,6 +1103,8 @@ dateField.addEventListener("change",updateAvailableTimes);
 maintenanceTechnique.addEventListener("change",updatePriceSummary);
 maintenanceDays.addEventListener("change",updatePriceSummary);
 
+let pendingWhatsAppMessage="";
+
 document.getElementById("bookingForm").addEventListener("submit",function(event){
   event.preventDefault();
 
@@ -1111,7 +1128,7 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
       priceDescription="Valor: avaliar pelo WhatsApp (mais de 21 dias desde a aplicação).";
     }else{
       total=Math.round(maintenanceBasePrices[technique]*(days==="15"?0.60:0.70));
-      priceDescription="Técnica: "+technique+" • Período: "+(days==="15"?"Até 15 dias":"De 16 a 21 dias")+" • Valor: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
+      priceDescription="Valor: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
     }
   }else if(total){
     priceDescription="Valor: "+money(total)+" • Sinal de 50%: "+money(total/2)+" • Restante no dia: "+money(total/2);
@@ -1124,19 +1141,39 @@ document.getElementById("bookingForm").addEventListener("submit",function(event)
 
   const [year,month,day]=date.split("-");
   const formattedDate=day+"/"+month+"/"+year;
+  const maintenanceDescription=isMaintenance
+    ?maintenanceTechnique.value+" • "+(maintenanceDays.value==="15"?"Até 15 dias":maintenanceDays.value==="21"?"De 16 a 21 dias":"Mais de 21 dias")
+    :"";
 
-  const text=
-    "Olá, Gisele! Gostaria de solicitar um horário.%0A%0A"+
-    "Nome: "+encodeURIComponent(name)+"%0A"+
-    "Procedimento: "+encodeURIComponent(service)+"%0A"+
-    (isMaintenance?"Detalhes da manutenção: "+encodeURIComponent(maintenanceTechnique.value+" • "+(maintenanceDays.value==="15"?"Até 15 dias":maintenanceDays.value==="21"?"De 16 a 21 dias":"Mais de 21 dias"))+"%0A":"")+
-    (priceDescription?encodeURIComponent(priceDescription)+"%0A":"")+
-    "Data: "+encodeURIComponent(formattedDate)+"%0A"+
-    "Horário: "+encodeURIComponent(time)+"%0A"+
-    "Observações: "+encodeURIComponent(message||"Nenhuma")+
-    "%0A%0ASei que o horário depende da confirmação e do sinal de 50%.";
+  const lines=[
+    "Solicitação de agendamento",
+    "Nome: "+name,
+    "Procedimento: "+service
+  ];
+  if(maintenanceDescription) lines.push("Detalhes da manutenção: "+maintenanceDescription);
+  if(priceDescription) lines.push(priceDescription);
+  lines.push(
+    "Data: "+formattedDate,
+    "Horário: "+time,
+    "Observações: "+(message||"Nenhuma"),
+    "",
+    "Sei que o horário depende da confirmação da Gisele e do pagamento do sinal de 50%."
+  );
 
-  window.open("https://wa.me/"+phone+"?text="+text,"_blank");
+  pendingWhatsAppMessage="Olá, Gisele! Gostaria de solicitar um horário.\n\n"+lines.slice(1).join("\n");
+  document.getElementById("bookingPreviewText").textContent=lines.join("\n");
+  document.getElementById("bookingPreview").style.display="block";
+  document.getElementById("bookingPreview").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+document.getElementById("confirmBooking").addEventListener("click",function(){
+  if(!pendingWhatsAppMessage) return;
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(pendingWhatsAppMessage),"_blank");
+});
+
+document.getElementById("editBooking").addEventListener("click",function(){
+  document.getElementById("bookingPreview").style.display="none";
+  document.getElementById("name").focus();
 });
 
 updatePriceSummary();
